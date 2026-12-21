@@ -1,10 +1,13 @@
 """Configuration of the pytest session."""
 
+import pickle
 import re
+import warnings
 
 from collections.abc import Callable, Iterator
-from contextlib import ExitStack, contextmanager
+from contextlib import ExitStack, contextmanager, suppress
 from functools import partial
+from hashlib import sha256
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from os import environ
 from pathlib import Path
@@ -15,6 +18,8 @@ from typing import Self
 import pytest
 
 from bs4 import BeautifulSoup
+from playwright.sync_api import BrowserContext, Route
+from playwright.sync_api import Error as PlaywrightError
 from sphinx.testing.util import SphinxTestApp
 
 
@@ -127,3 +132,56 @@ def url_base() -> Iterator[str]:
     """Start local server on built docs and return its URL as the base URL."""
     with _serve(docs_build_path) as url:
         yield url
+
+
+def _save_response(route: Route, file: Path) -> None:
+    """Fetch the requested file and save it, unless that fails or takes over 5 s."""
+    with suppress(PlaywrightError):
+        response = route.fetch(timeout=5_000)
+        if response.ok:
+            file.write_bytes(pickle.dumps((response.headers, response.body())))
+
+
+@pytest.fixture
+def context(context: BrowserContext, browser_name: str) -> Iterator[BrowserContext]:
+    """Playwright's browser context, with files from other sites cached.
+
+    Overrides https://playwright.dev/python/docs/test-runners#fixtures.
+
+    This way tests rarely fail when such a site is down. To clear the cache, delete
+    .cache/external-requests. To refresh it, as a11y.yml does daily, set
+    REFRESH_EXTERNAL_REQUESTS: files that can't be fetched keep their old copy.
+    """
+    # Separate per browser, as Google Fonts responds differently to each
+    cache_dir = repo_path / ".cache" / "external-requests" / browser_name
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    missing_urls = set()
+
+    def respond_from_cache(route: Route) -> None:
+        url = route.request.url
+        file = cache_dir / sha256(url.encode()).hexdigest()
+
+        if not file.exists() or environ.get("REFRESH_EXTERNAL_REQUESTS"):
+            _save_response(route, file)
+
+        if file.exists():
+            headers, body = pickle.loads(file.read_bytes())
+            route.fulfill(headers=headers, body=body)
+        else:
+            missing_urls.add(url)
+            route.abort()
+
+    all_but_local_server = re.compile(r"^https?://(?!127\.0\.0\.1[:/])")
+    context.route(all_but_local_server, respond_from_cache)
+
+    # YouTube can't be cached, as its URLs change on each page load. Blocking it is
+    # fine: the video is in a collapsed box, so the tested page looks the same.
+    context.route("https://www.youtube.com/**", lambda route: route.abort())
+
+    yield context
+
+    for url in missing_urls:
+        warnings.warn(f"Page loaded without {url}")
+
+    # Requests may still be in progress when a test ends, ignore their errors
+    context.unroute_all(behavior="ignoreErrors")
