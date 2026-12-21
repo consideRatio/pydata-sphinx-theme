@@ -1,10 +1,13 @@
 """Configuration of the pytest session."""
 
+import pickle
 import re
+import warnings
 
 from collections.abc import Callable, Iterator
-from contextlib import ExitStack, contextmanager
+from contextlib import ExitStack, contextmanager, suppress
 from functools import partial
+from hashlib import sha256
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from os import environ
 from pathlib import Path
@@ -15,6 +18,8 @@ from typing import Self
 import pytest
 
 from bs4 import BeautifulSoup
+from playwright.sync_api import BrowserContext, Route
+from playwright.sync_api import Error as PlaywrightError
 from sphinx.testing.util import SphinxTestApp
 
 
@@ -127,3 +132,40 @@ def url_base() -> Iterator[str]:
     """Start local server on built docs and return its URL as the base URL."""
     with _serve(docs_build_path) as url:
         yield url
+
+
+@pytest.fixture
+def context(context: BrowserContext, browser_name: str) -> Iterator[BrowserContext]:
+    """Playwright's browser context, with requests to other sites cached.
+
+    This way tests don't fail when such a site is down. Clear the cache by
+    deleting .cache/external-requests.
+    """
+    # Separate per browser, as Google Fonts responds differently to each
+    cache = repo_path / ".cache" / "external-requests" / browser_name
+    cache.mkdir(parents=True, exist_ok=True)
+    missing = set()
+
+    def respond(route: Route) -> None:
+        file = cache / sha256(route.request.url.encode()).hexdigest()
+        if not file.exists() or environ.get("REFRESH_EXTERNAL_REQUESTS"):
+            with suppress(PlaywrightError):
+                response = route.fetch(timeout=5_000)
+                if response.ok:
+                    file.write_bytes(pickle.dumps((response.headers, response.body())))
+
+        if file.exists():
+            headers, body = pickle.loads(file.read_bytes())
+            route.fulfill(headers=headers, body=body)
+        else:
+            missing.add(route.request.url)
+            route.abort()
+
+    context.route(re.compile(r"^https?://(?!127\.0\.0\.1[:/])"), respond)
+    # YouTube's requests differ on each page load, so they can't be cached
+    context.route("https://www.youtube.com/**", lambda route: route.abort())
+    yield context
+    for url in missing:
+        warnings.warn(f"Page loaded without {url}")
+    # Ignore requests still in progress
+    context.unroute_all(behavior="ignoreErrors")
