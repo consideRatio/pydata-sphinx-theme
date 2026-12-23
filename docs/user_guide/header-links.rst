@@ -174,8 +174,9 @@ For example:
    }
 
 
-**To display a local image from a file path**, use ``"type": "local"``, and add a path to an image
-relative to your documentation root in the ``icon`` value.
+**To display a local image from a file path**, use ``"type": "local"``, and put the image in one of your
+``html_static_path`` folders. Set ``icon`` to ``_static/`` followed by the image's path in that folder,
+whatever the folder is called, as Sphinx copies the contents of these folders to ``_static`` in the built site.
 For example:
 
 .. code:: python
