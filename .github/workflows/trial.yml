@@ -1,0 +1,27 @@
+name: trial-windows-no-buffer
+on:
+  push:
+    branches: [trial/windows-no-buffer]
+permissions: {}
+jobs:
+  connect:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [default, random]
+        copy: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - shell: pwsh
+        run: |
+          netsh int ipv4 show dynamicport tcp
+          netsh int ipv4 show excludedportrange protocol=tcp
+          Get-NetTCPConnection | Group-Object State | Select-Object Name,Count | Format-Table
+          Get-NetTCPSetting | Select-Object SettingName,AutoReusePortRangeStartPort,AutoReusePortRangeNumberOfPorts | Format-Table
+      - run: python trial/connect.py ${{ matrix.mode }} 240
+      - shell: pwsh
+        run: Get-NetTCPConnection | Group-Object State | Select-Object Name,Count | Format-Table
