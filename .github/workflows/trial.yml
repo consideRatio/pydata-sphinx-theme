@@ -1,0 +1,28 @@
+name: trial-macos-kernel-hang
+on:
+  push:
+    branches: [trial/macos-kernel-hang]
+permissions: {}
+jobs:
+  loop:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-15]
+        mode: [cold, warm]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: first system_profiler calls on a fresh machine
+        run: |
+          for i in 1 2 3; do /usr/bin/time -p system_profiler -xml SPFontsDataType 2>&1 >/dev/null | grep real; done
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.14"
+      - run: |
+          python -m pip install -q ipykernel==7.4.0 ipython==9.18.1 jupyter-client==8.10.0 nbclient==0.11.0 pyzmq==27.3.0 tornado==6.6.1 matplotlib==3.11.2 numpy==2.5.5 pandas==3.1.1 plotly==7.1.0 xarray==2026.9.0 ipyleaflet==0.20.0 ipywidgets scipy
+          S=$(python -c "import site; print(site.getsitepackages()[0])"); cp trial/hook.py "$S/stackhook.py"; echo "import stackhook" > "$S/stackhook.pth"
+      - run: python -u trial/loop.py 600 45 ${{ matrix.mode }} docs/examples/pydata.ipynb 2>&1 | grep -v "Kernel is running over TCP"
