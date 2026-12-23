@@ -142,26 +142,20 @@ function scrollToActive() {
  */
 
 /**
- * Find any search forms on the page and return their input element
+ * Return the first usable search field, or else the search dialog's field
  */
 var findSearchInput = () => {
-  let forms = document.querySelectorAll("form.bd-search");
-  if (!forms.length) {
-    // no search form found
-    return;
-  } else {
-    var form;
-    if (forms.length == 1) {
-      // there is exactly one search form (persistent or hidden)
-      form = forms[0];
-    } else {
-      // must be at least one persistent form, use the first persistent one
-      form = document.querySelector(
-        ":not(#pst-search-dialog) > form.bd-search",
-      );
-    }
-    return form.querySelector("input");
-  }
+  // An open dialog, such as the sidebar drawer, blocks everything outside it
+  const root = document.querySelector("dialog[open]") || document;
+  const inputs = [...root.querySelectorAll("form.bd-search input")];
+  return (
+    inputs.find(
+      (input) =>
+        input.getClientRects().length > 0 &&
+        // The closed sidebar drawer is hidden with `visibility`
+        getComputedStyle(input).visibility === "visible",
+    ) || document.querySelector("#pst-search-dialog input")
+  );
 };
 
 /**
