@@ -74,6 +74,18 @@ def test_api_parameter_name_selection(
     assert page.evaluate("window.getSelection().toString()") == "value"
 
 
+def test_api_multi_paragraph_description(
+    sphinx_build_factory: Callable, page: Page
+) -> None:
+    """A parameter's description starts on the same line as its name."""
+    site_path = _build_test_site("api_types", sphinx_build_factory)
+    page.goto((site_path / "index.html").as_uri())
+    for name in ("first", "second", "single"):
+        name_box = page.get_by_text(name, exact=True).last.bounding_box()
+        text_box = page.get_by_text(f"About {name}.").bounding_box()
+        assert text_box["y"] == pytest.approx(name_box["y"], abs=5)
+
+
 def test_theme_dropdown_follows_system_color_scheme(
     sphinx_build_factory: Callable, page: Page, serve_directory: Callable
 ) -> None:

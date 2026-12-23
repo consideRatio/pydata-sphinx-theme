@@ -26,3 +26,21 @@ Named parameter
 
        **value** : float
            A named parameter.
+
+Multi-paragraph descriptions
+----------------------------
+
+.. py:function:: two_parameters(first, second)
+
+   :param str first: About first.
+
+      Second paragraph.
+   :param str second: About second.
+
+      .. versionadded:: 1.0
+
+.. py:function:: one_parameter(single)
+
+   :param str single: About single.
+
+      Second paragraph.

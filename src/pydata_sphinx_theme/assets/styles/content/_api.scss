@@ -151,6 +151,16 @@ dl[class]:not(.option-list, .field-list, .footnote, .glossary, .simple) {
   dl.field-list {
     display: grid;
     grid-template-columns: unset;
+
+    // Workaround for Sphinx issue 4227: a multi-paragraph description is nested in
+    // the name's paragraph, so browsers split them and leave an empty paragraph last.
+    // Remove this when the oldest Sphinx we support has the fix.
+    :is(li, dd):has(> p:empty:last-child) > p:first-child {
+      &:has(+ p:not([class])),
+      & + p:not([class]) {
+        display: inline;
+      }
+    }
   }
 
   dt.field-odd,
