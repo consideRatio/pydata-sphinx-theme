@@ -182,6 +182,31 @@ def test_colors(sphinx_build_factory: Callable, page: Page, url_base: str) -> No
     _check_test_site(site_name, site_path, check_colors)
 
 
+def test_focus_ring_in_forced_colors(
+    sphinx_build_factory: Callable, page: Page, url_base: str
+) -> None:
+    """Focus rings drawn as box shadows need an outline in forced colors mode."""
+    site_name = "sidebars"
+    site_path = _build_test_site(site_name, sphinx_build_factory=sphinx_build_factory)
+
+    def check_focus_ring():
+        page.emulate_media(forced_colors="active")
+        page.goto(
+            urljoin(url_base, f"playwright_tests/{site_name}/section1/index.html")
+        )
+        for selector in (
+            ".bd-links li:not(.current) > a",
+            ".page-toc a:not(.active)",
+            ".bd-breadcrumbs a",
+            ".bd-header .search-button__button",
+        ):
+            element = page.locator(selector).locator("visible=true").first
+            element.focus()
+            expect(element).to_have_css("outline-style", "solid")
+
+    _check_test_site(site_name, site_path, check_focus_ring)
+
+
 # ------------------------- Test functions: layout & components -----------------------
 
 

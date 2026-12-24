@@ -20,6 +20,8 @@
   &:focus-within {
     box-shadow: $focus-ring-box-shadow;
 
+    @include forced-colors-focus-ring;
+
     input:focus {
       box-shadow: none;
     }
