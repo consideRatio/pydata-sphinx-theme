@@ -1,51 +1,4 @@
-===================
-Extending the theme
-===================
-
-There are many extensions available for Sphinx that can enhance your site or provide powerful customization abilities. Here we describe a few customizations that are popular with ``pydata-sphinx-theme`` users.
-
-Collapsible admonitions
-=======================
-
-The `sphinx-togglebutton <https://sphinx-togglebutton.readthedocs.io/en/latest/>`__ extension provides optional show/hide behavior for admonitions. Follow their installation instructions, then add it to the ``extentions`` list in your ``conf.py``:
-
-.. code:: python
-
-    extensions = [
-        # [...]
-        "sphinx_togglebutton"
-    ]
-
-Then add the ``dropdown`` class to any admonition directive (shown here on a ``note`` admonition):
-
-.. begin-example-dropdown
-.. note::
-    :class: dropdown
-
-    Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-.. end-example-dropdown
-
-.. tab-set::
-
-    .. tab-item:: rst
-
-        .. include:: ./extending.rst
-            :start-after: begin-example-dropdown
-            :end-before: .. end-example-dropdown
-            :code: rst
-            :class: highlight
-
-    .. tab-item:: markdown
-
-        .. code-block:: md
-
-            ```{note}
-            :class: dropdown
-
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-            ```
-
-
+========================
 Custom admonition styles
 ========================
 
@@ -210,7 +163,7 @@ And add the following css to your ``custom.css`` file:
 Combining all three customizations
 ----------------------------------
 
-Here we demonstrate an admonition with a custom icon, color, and title (and also make it collapsible). Note that the multiple admonition class names are space-separated:
+Here we demonstrate an admonition with a custom icon, color, and title (and also make it :doc:`collapsible <sphinx-togglebutton>`). Note that the multiple admonition class names are space-separated:
 
 .. begin-example-youtube
 .. admonition:: YouTube

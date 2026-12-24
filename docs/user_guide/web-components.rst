@@ -282,38 +282,3 @@ See `the Sphinx Design Dropdown documentation <https://sphinx-design.readthedocs
    :icon: unlock
 
    And some content!
-
-Copybuttons
-===========
-
-`sphinx-copybutton <https://sphinx-copybutton.readthedocs.io/en/latest/>`__ adds a copy button to each of your code cells.
-You can see it in action by hovering over the code cell below:
-
-.. code-block:: python
-
-    print("A copybutton in the top-right!")
-
-.. admonition:: nbsphinx
-
-    If your documentation site uses both nbsphinx and Sphinx-copybutton, you
-    will want to add the following line to your ``conf.py`` file to prevent the
-    copy button from appearing on top of notebook cell numbers:
-
-    .. code-block:: python
-        :caption: conf.py
-
-        copybutton_selector = ":not(.prompt) > div.highlight pre"
-
-Toggle buttons
-==============
-
-`sphinx-togglebutton <https://sphinx-togglebutton.readthedocs.io/en/latest/>`__ allows you to convert admonitions into toggle-able elements.
-
-.. admonition:: Click me to toggle!
-   :class: dropdown
-
-   This will be hidden until a click!
-
-.. toggle::
-
-    A standalone toggle button!
