@@ -76,7 +76,7 @@ button.btn.version-switcher__button {
 // Font behavior on mobile
 button.version-switcher__button,
 .version-switcher__menu {
-  font-size: 1.1em; // A bit smaller than other menu font
+  font-size: var(--pst-sidebar-font-size-mobile); // Same as nav links
   z-index: $zindex-modal; // higher than the sidebars
 
   // Make sure it meets WCAG target size requirement no matter the version
