@@ -27,6 +27,18 @@
     text-align: end;
   }
 
+  @include media-breakpoint-down(md) {
+    .bd-footer__inner {
+      flex-direction: column;
+      gap: 0.5rem;
+
+      // A section on its own keeps its alignment
+      > :not(:only-child) {
+        text-align: start;
+      }
+    }
+  }
+
   // So that paragraphs don't take up extra room
   .footer-item p {
     margin-bottom: 0;
