@@ -58,6 +58,28 @@ $ stb compile
 
 This will compile everything in the `src/pydata_sphinx_theme/assets` folder and place them in the appropriate places in our theme's folder structure.
 
+## Build a package without network access
+
+To build the theme where downloads aren't allowed, for example for a Linux distribution, first install `build`, `sphinx-theme-builder`, `Babel`, and Node.js with `npm`.
+Node.js should be the version declared as `node-version` in `pyproject.toml`. Babel is needed to compile the translations.
+
+Then fill npm's cache (`~/.npm` by default) from a checkout of the same version, on a computer with network access and the same platform:
+
+```console
+$ npm ci
+```
+
+With that cache in place, build from a clean checkout without network access:
+
+```console
+$ export STB_USE_SYSTEM_NODE=true npm_config_offline=true
+$ python -m build --no-isolation
+```
+
+To use another patch version or an older minor version of Node.js, also set `STB_RELAX_NODE_VERSION_CHECK=true`.
+Other major versions and newer minor versions are still rejected.
+See [Sphinx Theme Builder's documentation](https://sphinx-theme-builder.readthedocs.io/en/latest/build-process.html#controlling-nodejs) for more about the `STB_` variables.
+
 ## Start a live server to build and serve your documentation
 
 To manually open a server to watch your documentation for changes, build them, and display them locally in a browser, run this command:
