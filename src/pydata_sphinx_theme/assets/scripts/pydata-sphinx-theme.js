@@ -138,6 +138,27 @@ function scrollToActive() {
 }
 
 /*******************************************************************************
+ * Tell the CSS how tall the header is, as it grows when its items wrap
+ */
+function trackStickyHeaderHeight() {
+  const header =
+    document.querySelector(".pst-sticky-header") ||
+    document.querySelector("#pst-header");
+  if (!header) {
+    return;
+  }
+  // max() lets sites move the sidebars further down with --pst-header-height
+  const update = () =>
+    document.documentElement.style.setProperty(
+      "--pst-sticky-header-height",
+      `max(var(--pst-header-height), ${header.getBoundingClientRect().height}px)`,
+    );
+  // The observer's first call can come too late for a section in the URL
+  update();
+  new ResizeObserver(update).observe(header);
+}
+
+/*******************************************************************************
  * Search
  */
 
@@ -1431,6 +1452,7 @@ function setupCollapseSidebarButton() {
 // and announcement banner data as early as possible.
 documentReady(fetchRevealBannersTogether);
 
+documentReady(trackStickyHeaderHeight);
 documentReady(addModeListener);
 documentReady(scrollToActive);
 documentReady(setupSearchButtons);
