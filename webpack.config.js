@@ -16,7 +16,7 @@ const CssMinimizerPlugin = require("css-minimizer-webpack-plugin");
 const TerserPlugin = require("terser-webpack-plugin");
 const dedent = require("dedent");
 const { Compilation } = require("webpack");
-const { exec } = require("child_process");
+const { execSync } = require("child_process");
 
 /*******************************************************************************
  * Paths for various assets (sources and destinations)
@@ -184,19 +184,11 @@ module.exports = (env, argv) => {
   //    1. command to package theme
   //        a. compile translations
   // The theme builder calls `npm run-script build` (`webpack --mode=production` per our
-  // package.json) so we compile the translations here.
+  // package.json) so we compile the translations here, until Sphinx Theme Builder
+  // supports translations itself (its issue 24).
   if (argv.mode === 'production') {
-    exec(`pybabel compile -d ${localePath} -D sphinx`, (error, stdout, stderr) => {
-      if (error) {
-        console.error(`Error: ${error.message}`);
-        return;
-      }
-      if (stderr) {
-        console.error(`stderr: ${stderr}`);
-        return;
-      }
-      console.log(`stdout: ${stdout}`);
-    });
+    // Throws, and so fails the build, if the translations can't be compiled.
+    execSync(`pybabel compile -d ${localePath} -D sphinx`, { stdio: "inherit" });
   }
   return config;
 };
