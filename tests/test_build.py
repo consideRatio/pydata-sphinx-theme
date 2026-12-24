@@ -513,6 +513,14 @@ def test_sidebars_captions(sphinx_build_factory, file_regression) -> None:
     file_regression.check(sidebar.prettify(), extension=".html")
 
 
+def test_sidebar_hidden_when_empty(sphinx_build_factory) -> None:
+    """A top-level page with no pages below it has no sidebar."""
+    sphinx_build = sphinx_build_factory("base").build()
+    sidebar = sphinx_build.html_tree("page1.html").select_one(".bd-sidebar-primary")
+    assert not sidebar.select("nav.bd-docs-nav")
+    assert "hide-on-wide" in sidebar["class"]
+
+
 def test_sidebars_nested_page(sphinx_build_factory, file_regression) -> None:
     """Test that nested pages are shown in the sidebar."""
     sphinx_build = sphinx_build_factory("sidebars").build()

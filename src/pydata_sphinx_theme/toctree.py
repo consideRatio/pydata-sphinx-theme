@@ -89,9 +89,9 @@ def add_toctree_functions(
         if ancestorname is None:
             return True  # suppress
         if kwargs.get("includehidden", False):
-            # if ancestor is found and `includehidden=True` we're guaranteed there's a
-            # TocTree to be shown, so don't suppress
-            return False
+            # hidden TocTrees are shown too, so only suppress if the ancestor has none;
+            # with `startdepth=0` the whole site is shown, whatever the ancestor has
+            return startdepth != 0 and ancestorname not in app.env.toctree_includes
 
         # we've found an ancestor page, but `includehidden=False` so we can't be sure if
         # there's a TocTree fragment that should be shown on this page; unfortunately we
