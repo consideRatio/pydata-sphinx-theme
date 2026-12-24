@@ -76,6 +76,14 @@
   min-height: 24px;
 }
 
+// Include this wherever the focus ring is a box shadow, as forced colors mode
+// (e.g., Windows high contrast themes) removes those.
+@mixin forced-colors-focus-ring {
+  @media (forced-colors: active) {
+    outline: $focus-ring-width solid Highlight;
+  }
+}
+
 // Meant to darken the element on hover in light mode, or
 // lighten on hover in dark mode.
 @mixin hover-darken-lighten {

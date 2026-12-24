@@ -17,3 +17,13 @@
 .btn {
   --bs-btn-focus-box-shadow: #{$btn-focus-box-shadow};
 }
+
+// Workaround: Bootstrap draws the focus ring of these as a box shadow (Bootstrap PR
+// 41710 is about buttons). Header links are left out, as they have their own ring.
+.btn,
+.dropdown-item,
+.breadcrumb-item > .nav-link {
+  &:focus-visible {
+    @include forced-colors-focus-ring;
+  }
+}
