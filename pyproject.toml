@@ -1,6 +1,7 @@
 [build-system]
 requires = [
-  "sphinx-theme-builder>=0.3.2"
+  "sphinx-theme-builder>=0.3.2",
+  "Babel", # compiles the translations, see webpack.config.js
 ]
 build-backend = "sphinx_theme_builder"
 
