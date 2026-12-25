@@ -62,6 +62,10 @@ def copy_logo_images(app: Sphinx, exception=None) -> None:
     If logo image paths are given, copy them to the `_static` folder.
     Then we can link to them directly in an html_page_context event.
     """
+    # Non-HTML builders (e.g. latex, linkcheck) have no theme
+    if not hasattr(app.builder, "theme"):
+        return
+
     warning = partial(maybe_warn, app)
     logo = get_theme_options_dict(app).get("logo", {})
     staticdir = Path(app.builder.outdir) / "_static"
