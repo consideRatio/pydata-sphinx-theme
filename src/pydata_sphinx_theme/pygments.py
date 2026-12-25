@@ -9,7 +9,9 @@ from pathlib import Path
 
 from pygments.formatters import HtmlFormatter
 from pygments.styles import get_all_styles
+from pygments.util import ClassNotFound
 from sphinx.application import Sphinx
+from sphinx.highlighting import PygmentsBridge
 
 from .utils import get_theme_options_dict, maybe_warn
 
@@ -22,7 +24,7 @@ def _get_styles(formatter: HtmlFormatter, prefix: str) -> None:
     yield from formatter.get_token_style_defs(prefix)
 
 
-def get_pygments_stylesheet(light_style: str, dark_style: str) -> str:
+def get_pygments_stylesheet(light_style: str | type, dark_style: str | type) -> str:
     """Generate the theme-specific pygments.css.
 
     There is no way to tell Sphinx how the theme handles modes.
@@ -83,13 +85,15 @@ def overwrite_pygments_css(app: Sphinx, exception=None):
 
         # make sure we can load the style
         if style_name not in pygments_styles:
-            # only warn if user asked for a highlight theme that we can't find
-            if style_name is not None:
+            try:
+                # like Sphinx, also accept a style class given as "module.Class"
+                style_name = PygmentsBridge().get_style(style_name or fallback)
+            except ClassNotFound:
                 warning(
                     f"Highlighting style {style_name} not found by pygments, "
                     f"falling back to {fallback}."
                 )
-            style_name = fallback
+                style_name = fallback
 
         # assign to the appropriate variable
         if light_or_dark == "light":

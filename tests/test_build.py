@@ -1176,6 +1176,11 @@ def test_math_header_item(sphinx_build_factory, file_regression) -> None:
             ("#6730c5", "#dcc6e0"),
             id="real",
         ),
+        pytest.param(
+            ("pygments.styles.xcode.XcodeStyle", "pygments.styles.vim.VimStyle"),
+            ("#a90d91", "#cdcd00"),
+            id="module-class",
+        ),
     ),
 )
 def test_pygments_fallbacks(sphinx_build_factory, style_names, keyword_colors) -> None:
@@ -1220,6 +1225,14 @@ def test_pygments_fallbacks(sphinx_build_factory, style_names, keyword_colors) -
         )
         matches = [regexp.search(line) is not None for line in lines]
         assert sum(matches) == 1, f"expected {mode}: {color}\n" + "\n".join(lines)
+
+
+def test_pygments_broken_style_class(sphinx_build_factory) -> None:
+    """A style class that can't be loaded stops the build, like in Sphinx."""
+    confoverrides = {"html_theme_options.pygments_light_style": "no_module.Style"}
+    sphinx_build = sphinx_build_factory("base", confoverrides=confoverrides)
+    with pytest.raises(sphinx.errors.ExtensionError, match="no_module"):
+        sphinx_build.build()
 
 
 def test_deprecated_build_html(sphinx_build_factory, file_regression) -> None:
