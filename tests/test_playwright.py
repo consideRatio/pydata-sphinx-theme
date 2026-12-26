@@ -210,6 +210,37 @@ def test_breadcrumb_expansion(
         _check_test_site(site_name, site_path, check_breadcrumb_expansion)
 
 
+def test_search_shortcut_skips_hidden_field(
+    sphinx_build_factory: Callable, page: Page
+) -> None:
+    """Search opens the dialog when the navbar's search field is hidden."""
+    confoverrides = {"html_theme_options": {"navbar_end": ["search-field.html"]}}
+    sphinx_build = sphinx_build_factory("base", confoverrides=confoverrides).build()
+    dialog = page.locator("#pst-search-dialog")
+    header_field = page.locator(".bd-header .navbar-header-items input[name=q]")
+    drawer_field = page.locator("#pst-primary-sidebar-modal input[name=q]")
+
+    # Wide: the header field is visible
+    page.set_viewport_size({"width": 1280, "height": 720})
+    page.goto((sphinx_build.outdir / "index.html").as_uri())
+    page.keyboard.press("ControlOrMeta+k")
+    expect(header_field).to_be_focused()
+
+    # Narrow: the header field is hidden
+    page.set_viewport_size({"width": 390, "height": 720})
+    expect(header_field).to_be_hidden()
+    page.keyboard.press("ControlOrMeta+k")
+    expect(dialog.locator("input")).to_be_focused()
+    page.keyboard.press("ControlOrMeta+k")
+    expect(dialog).to_be_hidden()
+
+    # The open drawer has its own field
+    page.locator(".primary-toggle").click()
+    page.keyboard.press("ControlOrMeta+k")
+    expect(drawer_field).to_be_focused()
+    expect(dialog).to_be_hidden()
+
+
 def test_search_shortcut_handler_can_be_removed(
     sphinx_build_factory: Callable, page: Page, url_base: str
 ) -> None:
