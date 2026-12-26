@@ -199,7 +199,18 @@ html[data-theme="light"] {
       border-radius: 0.125rem 0.125rem 0 0;
       background-color: var(--pst-color-on-background);
       transform: translateY(0.125rem);
+      position: relative; // for the ::after below
       color: var(--pst-color-primary);
+    }
+
+    // Overlap the panel's top border by 1px. If the edges only meet, browsers
+    // fit each to device pixels separately, and a thin line can show.
+    &:checked:not(:focus-visible) + label::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 -1px;
+      height: 2px;
+      background-color: inherit;
     }
 
     &:focus-visible + label {
