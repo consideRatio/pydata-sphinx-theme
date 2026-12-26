@@ -353,6 +353,18 @@ def test_article_toc_syncing(
         expect(some_toc_link_with_active).to_have_count(1)
         expect(some_toc_link_with_aria_current).to_have_count(1)
 
+        # Jump up and down, past a section that is hidden like in a closed tab
+        page.locator("#pull-quotes").evaluate("el => (el.style.display = 'none')")
+        for name in ["Code Block", "Block Quotes", "Literal Blocks", "Epigraph"]:
+            page.get_by_role("heading", name=name).evaluate(
+                "e => scrollBy({top: e.getBoundingClientRect().y, behavior: 'instant'})"
+            )
+            expect(toc.get_by_role("link", name=name)).to_have_class(active_re)
+
+        # Nothing is highlighted at the top of the page
+        page.evaluate("scrollTo({top: 0, behavior: 'instant'})")
+        expect(some_toc_link_with_active).to_have_count(0)
+
     _check_test_site(site_name, site_path, check_toc_syncing)
 
 

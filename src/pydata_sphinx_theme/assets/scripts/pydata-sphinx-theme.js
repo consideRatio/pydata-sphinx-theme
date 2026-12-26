@@ -1256,52 +1256,41 @@ function setupArticleTocSyncing() {
     }
   });
 
-  let observer;
+  // Headings above a line 30% down the window. Hidden ones never intersect.
+  const headingsAboveLine = new Set();
 
-  function connectIntersectionObserver() {
-    if (observer) {
-      observer.disconnect();
-    }
-
-    const header = document.querySelector("#pst-header");
-    const headerHeight = header.getBoundingClientRect().height;
-
-    // Intersection observer options
-    const options = {
-      root: null,
-      rootMargin: `-${headerHeight}px 0px -70% 0px`, // Use -70% for the bottom margin so that intersection events happen in only the top third of the viewport
-      threshold: 0, // Trigger as soon as the heading goes into (or out of) the top 30% of the viewport
-    };
-
-    /**
-     *
-     * @param {IntersectionObserverEntry[]} entries Objects containing threshold-crossing
-     * event information
-     *
-     */
-    function callback(entries) {
-      if (disableObserver) {
-        return;
+  /**
+   *
+   * @param {IntersectionObserverEntry[]} entries Objects containing threshold-crossing
+   * event information
+   *
+   */
+  function callback(entries) {
+    entries.forEach(({ target, isIntersecting }) => {
+      if (isIntersecting) {
+        headingsAboveLine.add(target);
+      } else {
+        headingsAboveLine.delete(target);
       }
-      const entry = entries.filter((entry) => entry.isIntersecting).pop();
-      if (!entry) {
-        return;
-      }
-      const heading = entry.target;
-      const tocLink = headingsToTocLinks.get(heading);
-      activate(tocLink);
-    }
-
-    observer = new IntersectionObserver(callback, options);
-    Array.from(headingsToTocLinks.keys()).forEach((heading) => {
-      observer.observe(heading);
     });
+    if (disableObserver) {
+      return;
+    }
+    const heading = Array.from(headingsToTocLinks.keys())
+      .filter((heading) => headingsAboveLine.has(heading))
+      .pop();
+    // Above the first heading, this clears the highlight
+    activate(headingsToTocLinks.get(heading));
   }
 
-  // If the user resizes the window, the header height may change and the
-  // intersection observer's root margin will need to be recalculated
-  window.addEventListener("resize", debounce(connectIntersectionObserver, 300));
-  connectIntersectionObserver();
+  const observer = new IntersectionObserver(callback, {
+    root: document, // makes rootMargin work in iframes too
+    // The large top margin includes everything scrolled past
+    rootMargin: "1000000px 0px -70% 0px",
+  });
+  Array.from(headingsToTocLinks.keys()).forEach((heading) => {
+    observer.observe(heading);
+  });
 }
 
 /*******************************************************************************
