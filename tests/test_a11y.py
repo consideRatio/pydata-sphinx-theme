@@ -74,8 +74,7 @@ def filter_ignored_violations(violations, url_pathname):
                 for node in violation["nodes"]:
                     if not all(
                         [
-                            ".sd-dropdown.sd-mb-3:nth-child(4) > .sd-summary-title"
-                            in target
+                            "details:nth-child(4) > summary" in target
                             for target in node["target"]
                         ]
                     ):
@@ -164,7 +163,15 @@ def format_violations(violations):
         ),
         (
             "/user_guide/extending.html",
-            "#extending-the-theme",
+            "#custom-admonition-styles",
+        ),
+        (
+            "/user_guide/sphinx-copybutton.html",
+            "#copybuttons-with-sphinx-copybutton",
+        ),
+        (
+            "/user_guide/sphinx-togglebutton.html",
+            "#toggle-buttons-with-sphinx-togglebutton",
         ),
         (
             "/user_guide/styling.html",

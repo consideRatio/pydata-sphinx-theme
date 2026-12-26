@@ -46,10 +46,18 @@ back-to-top
 
 ```{toctree}
 :caption: Content and features
+
 theme-elements
+extending
+```
+
+```{toctree}
+:caption: Extensions
+
 ablog
 web-components
-extending
+sphinx-copybutton
+sphinx-togglebutton
 ```
 
 ```{toctree}
