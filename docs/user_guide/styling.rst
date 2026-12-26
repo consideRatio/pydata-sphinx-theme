@@ -221,6 +221,9 @@ You can check available Pygments colors on this `pygments demo page <https://pyg
       "pygments_dark_style": "monokai"
    }
 
+You can also use your own Pygments style class, such as ``"my_styles.MyStyle"``.
+If ``my_styles.py`` is next to ``conf.py``, add that folder to ``sys.path`` in ``conf.py``.
+
 Note that the PyData Sphinx theme uses the `accessible pygments styles <https://github.com/Quansight-Labs/accessible-pygments>`__ for its default syntax highlighting themes.
 The accessible pygments themes are designed to meet `WCAG AA or AAA standards for color contrast <https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html>`__ and some included themes are also suitable for colorblind users
 or low-light conditions.
