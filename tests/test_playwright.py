@@ -356,6 +356,16 @@ def test_article_toc_syncing(
     _check_test_site(site_name, site_path, check_toc_syncing)
 
 
+def test_sidebar_starts_below_a_tall_header(
+    sphinx_build_factory: Callable, page: Page
+) -> None:
+    """The header must not cover the sidebar when its items wrap onto more rows."""
+    site_path = _build_test_site("sidebars", sphinx_build_factory)
+    page.goto((site_path / "section1/index.html").as_uri())
+    page.locator("#pst-header").evaluate("e => (e.style.height = '150px')")
+    expect(page.locator("#pst-primary-sidebar")).to_have_css("top", "150px")
+
+
 # ----------------- Test functions: collapse primary sidebar button --------------------
 class TestCollapseSidebarButton:
     """Group the tests for the collapse sidebar button."""
