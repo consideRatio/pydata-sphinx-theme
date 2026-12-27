@@ -110,8 +110,10 @@
     flex-wrap: wrap;
 
     @include media-breakpoint-up($breakpoint-sidebar-primary) {
-      // Align on wide screens so the dropdown button is centered properly
-      align-items: baseline;
+      // One row of links fills the header. Several rows share that height, or
+      // grow to fit their links.
+      align-items: stretch;
+      min-height: var(--pst-header-height);
     }
 
     > li.nav-item {
@@ -120,7 +122,8 @@
       > .nav-link {
         @include link-style-block($nav: true);
 
-        height: var(--pst-header-height);
+        flex-grow: 1;
+        padding-block: 9px; // 44px tall links and some space to the underline, on several rows
         padding-inline: 0; // override Bootstrap
         margin-inline: 6px; // Using `margin` instead of `padding` to align the Active Navbar Indicator with text.
       }
@@ -138,6 +141,7 @@
       }
 
       &.dropdown {
+        align-self: center; // keep the button level with the links, and its menu close
         margin-inline: 4px;
 
         button {

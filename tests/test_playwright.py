@@ -267,6 +267,27 @@ def test_search_button_accessibility(
     expect(modifier).to_have_text(expected_modifier)
 
 
+def test_header_links_are_shorter_on_several_rows(
+    sphinx_build_factory: Callable, page: Page, serve_directory: Callable
+) -> None:
+    """Links are as tall as a one-row header, but shorter when on several rows."""
+    site_path = _build_test_site("base", sphinx_build_factory)
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.goto(urljoin(serve_directory(site_path), "index.html"))
+
+    # One row: the links fill the header
+    header = page.locator(".bd-header")
+    links = header.locator("ul.navbar-nav .nav-link")
+    header_height = header.bounding_box()["height"]
+    assert links.first.bounding_box()["height"] == header_height
+
+    # Several rows: make the list too narrow to fit all links on one row
+    page.add_style_tag(content=".bd-header ul.navbar-nav { max-width: 8rem; }")
+    first, last = links.first.bounding_box(), links.last.bounding_box()
+    assert last["y"] > first["y"]
+    assert first["height"] < header_height
+
+
 def test_breadcrumbs_everywhere(
     sphinx_build_factory: Callable, page: Page, url_base: str
 ) -> None:
