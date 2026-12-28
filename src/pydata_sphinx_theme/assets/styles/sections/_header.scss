@@ -63,16 +63,45 @@
     align-items: center;
   }
 
-  // Hide the navbar header items on mobile because they're in the sidebar
   .navbar-header-items {
-    display: none;
     flex-shrink: 1;
 
+    // Hide the navbar header items on mobile because they're in the sidebar, but
+    // keep the "On this page" button
+    @include media-breakpoint-down($breakpoint-sidebar-primary) {
+      &,
+      > .navbar-header-items__end {
+        display: contents;
+      }
+
+      > .navbar-header-items__center,
+      > .navbar-header-items__end > .navbar-item {
+        display: none;
+      }
+    }
+
     @include media-breakpoint-up($breakpoint-sidebar-primary) {
-      display: inherit;
+      display: flex;
       flex-grow: 1;
       padding: 0 0 0 0.5rem;
       flex-wrap: wrap;
+
+      // Keep search and icons to the right, also when they get their own row
+      &:has(> .navbar-header-items__center) {
+        justify-content: end;
+      }
+
+      // Let the links use several rows beside search and icons, instead of pushing
+      // these to the next row, unless that leaves too little room for the links
+      > .navbar-header-items__center {
+        flex: 1 1 22rem;
+        max-width: max-content;
+
+        // There's more than the links, for example a version switcher
+        &:has(> .navbar-item + .navbar-item) {
+          flex-basis: 40rem;
+        }
+      }
     }
   }
 
@@ -102,6 +131,12 @@
   .navbar-header-items__end {
     // End navbar items should snap to the right
     justify-content: end;
+
+    // Without center items, only the "On this page" button should
+    &:only-child {
+      flex-grow: 1;
+      justify-content: start;
+    }
   }
 
   // Contains the navigation links within the navbar
@@ -241,6 +276,10 @@
 
   button.secondary-toggle {
     margin-left: 1rem;
+
+    @include media-breakpoint-up($breakpoint-sidebar-primary) {
+      margin-left: auto;
+    }
 
     @include media-breakpoint-up($breakpoint-sidebar-secondary) {
       display: none;

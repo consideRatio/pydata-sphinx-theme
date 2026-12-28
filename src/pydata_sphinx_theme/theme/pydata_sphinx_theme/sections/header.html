@@ -11,6 +11,13 @@
     {% endfor %}
   </div>
   {% endif %}
+  {# A search button to show up only on mobile #}
+  {% for navbar_item in theme_navbar_persistent %}
+    <div class="navbar-persistent--mobile">
+      {%- include navbar_item %}
+    </div>
+  {% endfor %}
+  {% set has_secondary_toggle = not remove_sidebar_secondary and secondary_sidebar_items %}
   <div class="{{ navbar_class }} navbar-header-items">
     {% if theme_navbar_center %}
     <div class="{{ navbar_align }} navbar-header-items__center">
@@ -19,7 +26,7 @@
       {% endfor %}
     </div>
     {% endif %}
-    {% if theme_navbar_end or theme_navbar_persistent %}
+    {% if theme_navbar_end or theme_navbar_persistent or has_secondary_toggle %}
     <div class="navbar-header-items__end">
       {% for navbar_item in theme_navbar_persistent %}
         <div class="navbar-item navbar-persistent--container">
@@ -29,20 +36,13 @@
       {% for navbar_item in theme_navbar_end %}
         <div class="navbar-item">{% include navbar_item %}</div>
       {% endfor %}
+      {% if has_secondary_toggle %}
+        <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="{{ _('On this page') }}" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+          <span class="fa-solid fa-outdent"></span>
+        </button>
+      {% endif %}
     </div>
     {% endif %}
   </div>
-  {# A search button to show up only on mobile #}
-  {% for navbar_item in theme_navbar_persistent %}
-    <div class="navbar-persistent--mobile">
-      {%- include navbar_item %}
-    </div>
-  {% endfor %}
-
-  {% if not remove_sidebar_secondary and secondary_sidebar_items %}
-    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="{{ _('On this page') }}" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
-      <span class="fa-solid fa-outdent"></span>
-    </button>
-  {% endif %}
 </div>
 {% endif %}

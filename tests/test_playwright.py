@@ -288,6 +288,42 @@ def test_header_links_are_shorter_on_several_rows(
     assert first["height"] < header_height
 
 
+def test_search_stays_beside_links_on_several_rows(
+    sphinx_build_factory: Callable, page: Page, serve_directory: Callable
+) -> None:
+    """The links use more rows, and search and icons stay together on the right."""
+    links = [{"name": f"External {i}", "url": "https://example.org"} for i in range(5)]
+    options = {
+        "external_links": links,
+        "header_links_before_dropdown": 9,
+        "navbar_center": ["navbar-nav.html", "theme-switcher.html"],
+    }
+    sphinx_build = sphinx_build_factory(
+        "base", confoverrides={"html_theme_options": options}
+    ).build()
+    page.set_viewport_size({"width": 1280, "height": 900})
+    page.goto(urljoin(serve_directory(sphinx_build.outdir), "index.html"))
+
+    header = page.locator(".bd-header")
+    items = header.locator("ul.navbar-nav > li")
+    first, last = items.first.bounding_box(), items.last.bounding_box()
+    assert last["y"] > first["y"]
+    center = header.locator(".navbar-header-items__center").bounding_box()
+    end = header.locator(".navbar-header-items__end").bounding_box()
+    assert end["x"] >= center["x"] + center["width"]
+    assert end["y"] < last["y"]
+
+    # In a narrower window, they get their own row, with the "On this page" button
+    search = header.locator(".navbar-header-items .search-button-field")
+    toggle = header.locator(".secondary-toggle")
+    page.set_viewport_size({"width": 960, "height": 900})
+    search_box, toggle_box = search.bounding_box(), toggle.bounding_box()
+    assert search_box["y"] > items.last.bounding_box()["y"]
+    search_middle = search_box["y"] + search_box["height"] / 2
+    toggle_middle = toggle_box["y"] + toggle_box["height"] / 2
+    assert abs(search_middle - toggle_middle) < 2
+
+
 def test_breadcrumbs_everywhere(
     sphinx_build_factory: Callable, page: Page, url_base: str
 ) -> None:
