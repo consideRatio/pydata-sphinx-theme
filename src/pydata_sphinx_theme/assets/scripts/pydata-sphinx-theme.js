@@ -1305,6 +1305,88 @@ function setupArticleTocSyncing() {
 }
 
 /*******************************************************************************
+ * Keep the header on one row, by moving its last links into the "More" dropdown,
+ * for `"header_links_on_row_overflow": "move_to_dropdown"`
+ */
+function setupOneRowHeader() {
+  const items = document.querySelector("#pst-header .navbar-header-items");
+  const dropdown = items?.querySelector("li[data-pst-move-links]");
+  if (!dropdown) {
+    return;
+  }
+  const nav = dropdown.parentElement;
+  const button = dropdown.querySelector("button");
+  const menu = dropdown.querySelector(".dropdown-menu");
+  const maxCount = [...nav.children].indexOf(dropdown); // `header_links_before_dropdown`
+  const links = [...[...nav.children].slice(0, maxCount), ...menu.children];
+
+  function showLinks(count) {
+    links.forEach((li, i) => {
+      const inMenu = i >= count;
+      li.classList.toggle("nav-item", !inMenu);
+      li.querySelector("a")?.classList.toggle("dropdown-item", inMenu);
+    });
+    dropdown.before(...links.slice(0, count));
+    menu.prepend(...links.slice(count));
+    dropdown.hidden = count === links.length;
+  }
+
+  // Not based on `scrollWidth`, as that includes open menus
+  function isFull() {
+    const widths = [...items.children].map(
+      (el) => el.getBoundingClientRect().width,
+    );
+    const padding = parseFloat(getComputedStyle(items).paddingLeft);
+    const room = items.clientWidth - padding + 0.5; // `clientWidth` is rounded
+    return widths.reduce((sum, width) => sum + width, 0) > room;
+  }
+
+  function fit() {
+    // Nothing to fit while the links are in the mobile menu
+    if (!items.clientWidth) {
+      return;
+    }
+    const focused = items.contains(document.activeElement)
+      ? document.activeElement
+      : null;
+    items.dataset.pstRows = "one";
+    let count = maxCount;
+    showLinks(count);
+    while (count > 0 && isFull()) {
+      showLinks(--count);
+    }
+    // Too full even with all links in the dropdown: use several rows instead
+    if (isFull()) {
+      items.dataset.pstRows = "several";
+      showLinks(maxCount);
+    }
+    if (dropdown.hidden) {
+      bootstrap.Dropdown.getInstance(button)?.hide();
+    }
+    // Moving a link drops its keyboard focus. If it's now in the closed menu, or if
+    // the focused button got hidden, focus what's in its place.
+    if (focused) {
+      const isVisible = focused.getClientRects().length > 0;
+      const instead = dropdown.hidden
+        ? links.at(-1)?.querySelector("a")
+        : button;
+      (isVisible ? focused : instead)?.focus({ preventScroll: true });
+    }
+  }
+
+  // Also observe what's next to the links, as for example the version switcher
+  // gets its text later
+  const observer = new ResizeObserver(fit);
+  observer.observe(items);
+  [...items.querySelectorAll(".navbar-item")]
+    .filter((el) => !el.contains(nav))
+    .forEach((el) => observer.observe(el));
+  // Fonts that load late can make the links wider
+  document.fonts.addEventListener("loadingdone", fit);
+  fit();
+}
+
+/*******************************************************************************
  * Set up expand/collapse button for primary sidebar
  */
 function setupCollapseSidebarButton() {
@@ -1438,6 +1520,7 @@ documentReady(fetchRevealBannersTogether);
 documentReady(addModeListener);
 documentReady(scrollToActive);
 documentReady(setupSearchButtons);
+documentReady(setupOneRowHeader);
 documentReady(setupSearchAsYouType);
 documentReady(setupMobileSidebarKeyboardHandlers);
 documentReady(setupArticleTocSyncing);

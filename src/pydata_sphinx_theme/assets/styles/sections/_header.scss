@@ -76,6 +76,33 @@
     }
   }
 
+  // With `"header_links_on_row_overflow": "move_to_dropdown"`, keep one row, unless JavaScript
+  // finds that it doesn't fit. Without JavaScript, the links can use several rows.
+  .navbar-header-items:not([data-pst-rows="several"]):has(
+      li[data-pst-move-links]
+    ) {
+    @media (scripting: enabled) and (min-width: breakpoint-min($breakpoint-sidebar-primary, $grid-breakpoints)) {
+      flex-wrap: nowrap;
+      min-width: 0; // don't push out what's next to it, so that JavaScript sees when it's full
+      white-space: nowrap;
+
+      > * {
+        flex-shrink: 0;
+      }
+
+      ul.navbar-nav {
+        flex-wrap: nowrap;
+      }
+
+      // Until JavaScript has moved the links that don't fit into the dropdown
+      &:not([data-pst-rows]) > .navbar-header-items__center {
+        flex-shrink: 1;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+    }
+  }
+
   .navbar-header-items__end,
   .navbar-header-items__center,
   .navbar-header-items__start {

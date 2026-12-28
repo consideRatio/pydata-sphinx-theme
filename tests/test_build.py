@@ -438,7 +438,7 @@ def test_navbar_no_in_page_headers(sphinx_build_factory, file_regression) -> Non
     file_regression.check(navbar.prettify(), extension=".html")
 
 
-@pytest.mark.parametrize("n_links", (0, 4, 8))  # 0 = only dropdown, 8 = no dropdown
+@pytest.mark.parametrize("n_links", (0, 4, 8, "all"))  # 0 = only dropdown
 def test_navbar_header_dropdown(sphinx_build_factory, n_links) -> None:
     """Test whether dropdown appears based on number of header links + config."""
     extra_links = [{"url": f"https://{ii}.org", "name": ii} for ii in range(3)]
@@ -462,7 +462,7 @@ def test_navbar_header_dropdown(sphinx_build_factory, n_links) -> None:
     if n_links == 4:
         # There should be `n_links` standalone links, and a dropdown
         assert len(standalone_links) == n_links and len(dropdowns) == 1
-    if n_links == 8:
+    if n_links in (8, "all"):
         # There should be no dropdown and only standalone links
         assert standalone_links and not dropdowns
 
@@ -472,6 +472,21 @@ def test_navbar_header_dropdown(sphinx_build_factory, n_links) -> None:
     standalone_links = navbar.select(".navbar-nav > li.nav-item:not(.dropdown)")
     assert len(standalone_links) == 7
     assert len(dropdowns) == 0
+
+
+def test_navbar_header_links_on_row_overflow(sphinx_build_factory) -> None:
+    """The header has a dropdown for JavaScript to use, even if it's empty at first."""
+    options = {"header_links_on_row_overflow": "move_to_dropdown"}
+    sphinx_build = sphinx_build_factory(
+        "base", confoverrides={"html_theme_options": options}
+    ).build()
+    header, sidebar = sphinx_build.html_tree("index.html").select(
+        "ul.bd-navbar-elements"
+    )
+    dropdown = header.select_one("li.dropdown[data-pst-move-links][hidden]")
+    assert not dropdown.select("a")
+    assert len(header.select("a")) == len(sidebar.select("a")) > 0
+    assert not sidebar.select("li.dropdown")
 
 
 @pytest.mark.parametrize("dropdown_text", (None, "Other"))  # None -> default "More"

@@ -230,13 +230,16 @@ def add_toctree_functions(
             - HTML str for the navbar
             - list of HTML str for the dropdown
         """
+        links_data = _generate_nav_info()
+        if n_links_before_dropdown == "all":
+            n_links_before_dropdown = len(links_data)
         try:
             n_links_before_dropdown = int(n_links_before_dropdown)
         except Exception:
             raise ValueError(
-                f"n_links_before_dropdown is not an int: {n_links_before_dropdown}"
+                'header_links_before_dropdown should be a number or "all", '
+                f"not {n_links_before_dropdown!r}"
             )
-        links_data = _generate_nav_info()
 
         links_html = []
         links_dropdown = []
@@ -288,7 +291,9 @@ def add_toctree_functions(
         return "\n".join(links_html), links_dropdown
 
     def generate_header_nav_html(
-        n_links_before_dropdown: int = 5, dropdown_text: str = "More"
+        n_links_before_dropdown: int | str = 5,
+        dropdown_text: str = "More",
+        on_row_overflow: str = "add_rows",
     ) -> str:
         """Generate top-level links that are meant for the header navigation.
 
@@ -306,18 +311,30 @@ def add_toctree_functions(
 
         Parameters:
             n_links_before_dropdown:The number of links to show before nesting the
-                remaining links in a Dropdown element.
+                remaining links in a Dropdown element, or "all".
             dropdown_text:Text of the dropdown element button.
+            on_row_overflow:What to do when the links don't fit on one row: "add_rows"
+                or "move_to_dropdown" (done by JavaScript).
         """
+        if on_row_overflow not in ("add_rows", "move_to_dropdown"):
+            raise ValueError(
+                'header_links_on_row_overflow should be "add_rows" or '
+                f'"move_to_dropdown", not {on_row_overflow!r}'
+            )
         out, links_dropdown = _generate_header_nav_before_dropdown(
             n_links_before_dropdown
         )
 
-        if links_dropdown:
+        # JavaScript needs a dropdown to move links into, even if it's empty at first
+        move_links = on_row_overflow == "move_to_dropdown"
+        if links_dropdown or (move_links and out):
+            attributes = " data-pst-move-links" if move_links else ""
+            if not links_dropdown:
+                attributes += " hidden"
             dropdown_id = unique_html_id("pst-nav-more-links")
             links_dropdown_html = "\n".join(links_dropdown)
             out += f"""
-            <li class="nav-item dropdown">
+            <li class="nav-item dropdown"{attributes}>
                 <button class="btn dropdown-toggle nav-item" type="button"
                 data-bs-toggle="dropdown" aria-expanded="false"
                 aria-controls="{dropdown_id}">
