@@ -103,6 +103,27 @@ def test_theme_dropdown_follows_system_color_scheme(
     expect(dropdown).not_to_have_class(dark_menu)
 
 
+def test_more_menu_shows_current_page(
+    sphinx_build_factory: Callable, page: Page, serve_directory: Callable
+) -> None:
+    """The "More" button looks like a current link if its menu has the current page."""
+    options = {"header_links_before_dropdown": 1}
+    sphinx_build = sphinx_build_factory(
+        "base", confoverrides={"html_theme_options": options}
+    ).build()
+    url = serve_directory(sphinx_build.outdir)
+    link = page.locator(".bd-header ul.navbar-nav > li > a")
+    button = page.locator(".bd-header li.dropdown > button")
+
+    page.goto(urljoin(url, "page1.html"))
+    current = link.evaluate("e => getComputedStyle(e).color")
+    expect(button).not_to_have_css("color", current)
+
+    page.goto(urljoin(url, "page2.html"))
+    expect(button).to_have_css("color", current)
+    expect(link).not_to_have_css("color", current)
+
+
 def test_version_switcher_highlighting(
     sphinx_build_factory: Callable, page: Page, url_base: str
 ) -> None:

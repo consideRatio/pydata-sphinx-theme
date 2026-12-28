@@ -138,10 +138,28 @@
       }
 
       &.dropdown {
+        // Fill the row like the links do, with the button in the middle
+        align-self: stretch;
+        justify-content: center;
         margin-inline: 4px;
 
         button {
           padding-inline: 8px;
+        }
+
+        // The current page is in the menu, so mark the button like a current link
+        &:has(.current) {
+          > .dropdown-toggle {
+            color: var(--pst-color-primary);
+            font-weight: 600;
+          }
+
+          &::before {
+            content: "";
+            position: absolute;
+            inset: auto 8px 0;
+            border-top: 3px solid var(--pst-color-primary);
+          }
         }
 
         > .dropdown-toggle {
@@ -183,7 +201,7 @@
         box-shadow: 0 0 0.3rem 0.1rem var(--pst-color-shadow);
         background-color: var(--pst-color-on-background);
         padding: 0.5rem 0;
-        margin: 0.5rem 0;
+        margin: 0.25rem 0;
         width: 20rem;
 
         .dropdown-item {
@@ -201,6 +219,11 @@
           &:focus-visible {
             z-index: 10; // keep focus ring on top (prevent the hover background of the next dropdown item from covering the ring)
           }
+        }
+
+        .current > .dropdown-item {
+          color: var(--pst-color-primary);
+          font-weight: 600;
         }
 
         // Hide the menu unless show has been clicked
