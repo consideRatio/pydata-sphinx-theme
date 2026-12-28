@@ -9,7 +9,7 @@
           {#
             In the mobile sidebar we do not want a dropdown, so set a large cutoff (999).
           #}
-          {% with theme_header_links_before_dropdown=999 %}
+          {% with theme_header_links_before_dropdown=999, theme_header_links_on_row_overflow="add_rows" %}
             <div class="navbar-item">{% include navbar_item %}</div>
           {% endwith %}
         {% endfor %}

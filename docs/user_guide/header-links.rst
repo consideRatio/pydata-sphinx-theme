@@ -38,6 +38,31 @@ For example, to change the number of displayed header links to be ``4`` instead 
      "header_links_before_dropdown": 4
    }
 
+Use ``"all"`` to have no such limit.
+
+If these links don't fit on one row, they continue on more rows.
+To keep the header on one row, move the links that don't fit into the dropdown instead:
+
+.. code-block:: python
+
+   html_theme_options = {
+     "header_links_on_row_overflow": "move_to_dropdown"
+   }
+
+This works for links in ``navbar_center`` (the default) and ``navbar_end``.
+
+In narrower windows, this can leave only a few links visible.
+To make room for more, show search as only an icon:
+
+.. code-block:: python
+
+   html_theme_options = {
+     "navbar_persistent": ["search-button"]
+   }
+
+If that's not enough, use ``"navbar_align": "left"`` to place the links right after the logo.
+This helps most with a narrow logo. Fewer icon links also help.
+
 .. _icon-links:
 
 Icon links

@@ -310,6 +310,88 @@ def test_breadcrumbs_everywhere(
     _check_test_site(site_name, site_path, check_breadcrumb_truncation)
 
 
+def test_header_links_move_into_dropdown(
+    sphinx_build_factory: Callable, page: Page, serve_directory: Callable
+) -> None:
+    """The header stays on one row, as links that do not fit move into the dropdown."""
+    options = {
+        # An item that can grow next to the links, and nothing after them
+        "navbar_center": ["navbar-logo", "navbar-nav"],
+        "navbar_end": [],
+        "navbar_persistent": [],
+        "header_links_on_row_overflow": "move_to_dropdown",
+    }
+    sphinx_build = sphinx_build_factory(
+        "base", confoverrides={"html_theme_options": options}
+    ).build()
+    page.set_viewport_size({"width": 1400, "height": 900})
+    page.goto(urljoin(serve_directory(sphinx_build.outdir), "index.html"))
+
+    header = page.locator(".bd-header")
+    items = header.locator(".navbar-header-items")
+    logo = items.locator(".navbar-brand")
+    links = header.locator("ul.navbar-nav > li > a.nav-link")
+    button = header.locator("li.dropdown > button")
+    menu = header.locator("ul.navbar-nav .dropdown-menu")
+    height = header.bounding_box()["height"]
+    room = items.evaluate("e => e.clientWidth")
+
+    # Everything fits
+    expect(links).to_have_count(4)
+    expect(button).to_be_hidden()
+
+    # The last links move. One of them had the focus, so the button gets it.
+    links.last.focus()
+    logo.evaluate(f"e => (e.style.width = '{room - 320}px')")
+    expect(links).not_to_have_count(4)
+    expect(button).to_be_focused()
+    assert header.bounding_box()["height"] == height
+
+    # An open menu can be wider than the room for it, but doesn't make links move
+    count = links.count()
+    assert count > 0
+    button.click()
+    assert menu.bounding_box()["x"] + menu.bounding_box()["width"] > 1400
+    page.set_viewport_size({"width": 1401, "height": 900})
+    page.wait_for_timeout(100)
+    expect(links).to_have_count(count)
+
+    # They move back. The button is hidden again, so the last link gets the focus.
+    logo.evaluate("e => (e.style.width = '')")
+    expect(links).to_have_count(4)
+    expect(links.last).to_be_focused()
+
+    # Too little room even with all links in the menu: use several rows
+    logo.evaluate(f"e => (e.style.width = '{room - 20}px')")
+    expect(items).to_have_attribute("data-pst-rows", "several")
+    expect(links).to_have_count(4)
+
+
+def test_header_links_before_dropdown_is_a_maximum(
+    sphinx_build_factory: Callable, page: Page, serve_directory: Callable
+) -> None:
+    """Links that move back into the header don't exceed the maximum."""
+    options = {
+        "header_links_before_dropdown": 2,
+        "header_links_on_row_overflow": "move_to_dropdown",
+    }
+    sphinx_build = sphinx_build_factory(
+        "base", confoverrides={"html_theme_options": options}
+    ).build()
+    page.set_viewport_size({"width": 1400, "height": 900})
+    page.goto(urljoin(serve_directory(sphinx_build.outdir), "index.html"))
+    header = page.locator(".bd-header")
+    links = header.locator("ul.navbar-nav > li > a.nav-link")
+    expect(links).to_have_count(2)
+
+    items = header.locator(".navbar-header-items")
+    items.evaluate("e => (e.style.maxWidth = '400px')")
+    expect(links).not_to_have_count(2)
+    items.evaluate("e => (e.style.maxWidth = '')")
+    expect(links).to_have_count(2)
+    expect(header.locator("li.dropdown > button")).to_be_visible()
+
+
 def test_article_toc_syncing(
     sphinx_build_factory: Callable,
     page: Page,
