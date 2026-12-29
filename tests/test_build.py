@@ -1307,10 +1307,6 @@ def test_templates_skip_empty_check(
         # Override navbar-nav.html with a template that renders empty, so the
         # empty check removes it (w/ its whole navbar section) unless it is skipped.
         "templates_path": ["_templates_empty_navbar"],
-        # The default sidebars are turned off because opting sidebar-nav-bs.html
-        # out of the skip list makes the empty check render it w/o the guard in
-        # layout.html, which raises on pages w/o a toctree ancestor (e.g. the root)
-        "html_sidebars": {"**": []},
         "html_theme_options": (
             {"templates_skip_empty_check": skip_empty_check}
             if skip_empty_check is not None
@@ -1412,6 +1408,23 @@ def test_render_secondary_sidebar_list(sphinx_build_factory) -> None:
     assert not sphinx_build.html_tree("index.html").select("div.sourcelink")
     assert not sphinx_build.html_tree("section1/index.html").select("div.sourcelink")
     assert not sphinx_build.html_tree("section2/index.html").select("div.sourcelink")
+
+
+def test_section_navigation_in_secondary_sidebar(sphinx_build_factory) -> None:
+    """The section navigation works on the right, and is left out outside sections."""
+    confoverrides = {
+        "html_sidebars": {"**": []},
+        "html_theme_options.secondary_sidebar_items": ["sidebar-nav-bs", "sourcelink"],
+    }
+    sphinx_build = sphinx_build_factory("sidebars", confoverrides=confoverrides).build()
+
+    section_page = sphinx_build.html_tree("section1/index.html")
+    assert section_page.select(".bd-sidebar-secondary nav.bd-docs-nav")
+
+    # The home page isn't in a section, so it only has the source link
+    home_page = sphinx_build.html_tree("index.html")
+    assert not home_page.select("nav.bd-docs-nav")
+    assert len(home_page.select(".sidebar-secondary-item")) == 1
 
 
 def test_render_secondary_sidebar_dict(sphinx_build_factory) -> None:

@@ -130,7 +130,11 @@ $sidebar-padding-right: 1rem;
     margin-top: auto;
     margin-bottom: 1em;
   }
+}
 
+// Expandable items in the section navigation, which can be in either sidebar
+.bd-sidebar-primary,
+.bd-sidebar-secondary {
   .list-caption {
     list-style: none;
     padding-left: 0;
@@ -216,6 +220,7 @@ $sidebar-padding-right: 1rem;
           align-items: center;
 
           .fa-chevron-down {
+            padding: 0; // icons in the secondary sidebar have padding
             font-size: 0.75rem;
           }
         }
@@ -303,12 +308,6 @@ nav.bd-links {
 
     &:first-child {
       margin-top: 0;
-    }
-
-    font-size: var(--pst-sidebar-font-size-mobile);
-
-    @include media-breakpoint-up($breakpoint-sidebar-primary) {
-      font-size: var(--pst-sidebar-font-size);
     }
   }
 }
