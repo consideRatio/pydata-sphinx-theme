@@ -51,6 +51,13 @@ def setup_logo_path(
         elif isinstance(logo, str) and len(logo) > 0:
             theme_logo["image_relative"][kind] = logo
 
+    # The template finds the path to source documents, and writes any other link as is.
+    # So find the path to a page from `html_additional_pages` here. It differs between
+    # pages, so set it on a copy: `theme_logo` is shared by all pages.
+    link = theme_logo.get("link")
+    if link in app.config.html_additional_pages:
+        theme_logo = {**theme_logo, "link": pathto(link)}
+
     # Update our context logo variables with the new image paths
     context["theme_logo"] = theme_logo
 
