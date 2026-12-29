@@ -3,21 +3,15 @@
 from docutils import nodes
 
 
-def _wrapped_code_link_role(
-    name, rawtext, text, lineno, inliner, options=None, content=None
-):
-    """Emulate nested ``<a><span><code>...</code></span></a>`` markup."""
-    ref = nodes.reference("", "", refuri="https://pydata.org", internal=False)
-    span = nodes.inline("", "", classes=["std", "std-doc"])
-    code = nodes.literal(text, text, classes=["docutils", "literal", "notranslate"])
-    span += code
-    ref += span
-    return [ref], []
+def wrapped_code_link(name, rawtext, text, *args, **kwargs):
+    """Create ``<a><span><code>``, like MyST does for links with code as their text."""
+    span = nodes.inline("", "", nodes.literal(text, text))
+    return [nodes.reference("", "", span, refuri="https://pydata.org")], []
 
 
 def setup(app):
-    """Register custom test roles."""
-    app.add_role("wrapped-code-link", _wrapped_code_link_role)
+    """Add a role for links that can't be written in rST."""
+    app.add_role("wrapped-code-link", wrapped_code_link)
 
 
 # -- Project information -----------------------------------------------------

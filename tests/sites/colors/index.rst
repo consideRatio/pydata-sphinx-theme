@@ -21,13 +21,10 @@ Heading 3
 
 Some text with a |code link|_.
 
-``toc plain snippet``
----------------------
+Some text with a :wrapped-code-link:`wrapped link`.
 
-:wrapped-code-link:`toc wrapped snippet`
-----------------------------------------
-
-Body text with :wrapped-code-link:`wrapped body snippet`.
+:wrapped-code-link:`Heading 4`
+------------------------------
 
 
 .. the below replacement is included to emulate what intersphinx / autodoc / numpydoc generate (links on text formatted as code), which (sadly) can't be done using nesting of standard rST markup.

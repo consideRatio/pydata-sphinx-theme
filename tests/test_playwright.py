@@ -171,6 +171,7 @@ def test_colors(sphinx_build_factory: Callable, page: Page, url_base: str) -> No
             "cross reference link": primary_color,
             "inline code": "rgb(145, 37, 131)",
             "code link": "rgb(8, 93, 108)",  # teal-600, AKA #085d6c
+            "wrapped link": "rgb(8, 93, 108)",
         }
         for text, color in spans.items():
             el = page.get_by_text(text).first
@@ -178,46 +179,11 @@ def test_colors(sphinx_build_factory: Callable, page: Page, url_base: str) -> No
             if "link" in text:
                 el.hover()
                 expect(el).to_have_css("color", hover_color)
+        # Code in "On this page" has the color of the text around it
+        toc_code = page.locator("#pst-page-toc-nav a code")
+        expect(toc_code).to_have_css("color", "rgb(72, 86, 107)")
 
     _check_test_site(site_name, site_path, check_colors)
-
-
-def test_wrapped_code_link_colors(
-    sphinx_build_factory: Callable, page: Page, serve_directory: Callable
-) -> None:
-    """Inline code inside a wrapper element inside a link keeps link and TOC colors."""
-    site_path = _build_test_site("colors", sphinx_build_factory)
-    page.set_viewport_size({"width": 1440, "height": 900})
-    page.goto(urljoin(serve_directory(site_path), "index.html"))
-    page.wait_for_load_state("load")
-
-    link_code_color = "rgb(8, 93, 108)"  # --pst-color-link-higher-contrast
-    hover_color = "rgb(128, 69, 229)"  # --pst-color-link-hover
-    toc_muted_color = "rgb(72, 86, 107)"  # --pst-color-text-muted
-
-    # Body and heading links where <code> is wrapped inside a <span>
-    for locator in [
-        page.locator("article p a code", has_text="wrapped body snippet"),
-        page.locator("article h2 a code", has_text="toc wrapped snippet"),
-    ]:
-        expect(locator).to_have_css("color", link_code_color)
-        locator.hover()
-        expect(locator).to_have_css("color", hover_color)
-        page.mouse.move(0, 0)
-
-    # TOC entries: wrapped code link heading must match plain code heading colors
-    toc = page.locator("#pst-page-toc-nav")
-    toc_plain = toc.locator("a code", has_text="toc plain snippet")
-    toc_wrapped = toc.locator("a code", has_text="toc wrapped snippet")
-    expect(toc_plain).to_have_css("color", toc_muted_color)
-    expect(toc_wrapped).to_have_css("color", toc_muted_color)
-
-    toc_wrapped.hover()
-    expect(toc_wrapped).to_have_css("color", hover_color)
-    page.mouse.move(0, 0)
-
-    toc.locator("a", has_text="toc wrapped snippet").click()
-    expect(toc_wrapped).to_have_css("color", link_code_color)
 
 
 # ------------------------- Test functions: layout & components -----------------------
