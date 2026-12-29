@@ -309,8 +309,8 @@ def test_logo_external_link(sphinx_build_factory) -> None:
 def test_logo_link_additional_page(sphinx_build_factory, page, expected_href) -> None:
     """Test that the logo can link to a page listed in html_additional_pages, #1647."""
     confoverrides = {
-        "templates_path": ["_templates_additional_page"],
-        "html_additional_pages": {"extra": "extra.html"},
+        # Any template works, and page.html comes with Sphinx
+        "html_additional_pages": {"extra": "page.html"},
         "html_theme_options": {"logo": {"link": "extra"}},
     }
     sphinx_build = sphinx_build_factory("base", confoverrides=confoverrides).build()
