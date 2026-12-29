@@ -94,12 +94,14 @@ function addModeListener() {
  * Navigation sidebar scrolling to active page
  */
 function scrollToActive() {
+  // The docs nav can be in either sidebar
+  var sidebar = document
+    .querySelector(".bd-docs-nav")
+    ?.closest(".bd-sidebar-primary, .bd-sidebar-secondary");
   // If the docs nav doesn't exist, do nothing (e.g., on search page)
-  if (!document.querySelector(".bd-docs-nav")) {
+  if (!sidebar) {
     return;
   }
-
-  var sidebar = document.querySelector("div.bd-sidebar");
 
   // Remember the sidebar scroll position between page loads
   // Inspired on source of revealjs.com

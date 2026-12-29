@@ -73,6 +73,8 @@ def add_toctree_functions(
 ) -> None:
     """Add functions so Jinja templates can add toctree objects."""
 
+    # Cached as both layout.html and sidebar-nav-bs.html call this on each page
+    @cache
     def suppress_sidebar_toctree(startdepth: int = 1, **kwargs):
         """Check if there's a sidebar TocTree that needs to be rendered.
 
