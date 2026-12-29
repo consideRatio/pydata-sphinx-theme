@@ -235,6 +235,65 @@ which they appear. This page describes the major areas that you can customize.
    suffix after each template if you wish.
 
 
+How your pages become the navigation
+====================================
+
+The links in the header and the sidebars come from the ``toctree`` directives in your pages, not from the folders that the pages are in.
+For example, take a site with these two pages, among others:
+
+.. grid:: 1 1 2 2
+
+    .. grid-item::
+
+        .. code-block:: rst
+            :caption: index.rst
+
+            My project
+            ==========
+
+            .. toctree::
+
+               install
+               guide/index
+
+    .. grid-item::
+
+        .. code-block:: rst
+            :caption: guide/index.rst
+
+            User guide
+            ==========
+
+            .. toctree::
+
+               plotting
+               saving
+
+It gets this navigation:
+
+.. list-table::
+    :header-rows: 1
+
+    * - Place
+      - Shows
+      - In the example
+    * - Logo
+      - A link to the home page
+      - ``index.rst``
+    * - Header
+      - The pages listed on the home page
+      - *Install* and *User guide*
+    * - Primary sidebar (left)
+      - The pages listed below the current header link
+      - *Plotting* and *Saving*, on all pages of the user guide
+    * - Secondary sidebar (right)
+      - The headings of the current page, except its title
+      - *(depends on the page)*
+
+- **Start every page with a top-level heading** as its title, including ``index.rst`` and pages that are listed by other pages. Use that level only once per page, or the right sidebar also lists the title.
+- **Use one or several toctrees** on the home page. The header shows the pages of all of them together, without their captions. If there are many, the last ones are in a "More" menu.
+- **Give a page in the header its own toctree** to get links in the left sidebar. On a page like *Install*, which has none, the sidebar has nothing to list. The home page doesn't have a left sidebar.
+
 .. _layout-header:
 
 Header / Navigation Bar
