@@ -89,15 +89,44 @@ In addition to the general-purpose announcement banner, the theme includes a bui
             "preferred": true
         }
 
-    No banner is shown when the preferred entry's ``version`` is exactly the same string as
-    ``switcher['version_match']`` (the comparison the version switcher itself uses to find the active entry),
-    whatever the ``release`` string of the build is (so with the entry above, a ``9.9.1`` release built with
-    ``version_match = "9.9"`` counts as the stable docs). Otherwise the ``release`` string is compared against
-    the preferred ``version`` using the `compare-versions <https://www.npmjs.com/package/compare-versions>`__
-    rules: if it compares less than the preferred version, the announcement will inform the user that they are
-    viewing an older version of the documentation and provide a link to the preferred version. If the version
-    compares greater than the preferred version (or if the version match contains the strings `"dev"`, `"rc"` or
-    `"pre"`), the announcement will say they are viewing an unstable development version instead.
+    Also set `release <https://www.sphinx-doc.org/en/master/usage/configuration.html#confval-release>`__ in ``conf.py``
+    to the full version that the docs describe, such as ``"9.9.1"``.
+
+The banner compares ``release`` and ``switcher['version_match']`` with the preferred entry.
+The first row that applies decides what it says. The examples are for the entry above, with version ``9.9``:
+
+.. list-table::
+    :header-rows: 1
+    :widths: 45 30 25
+
+    * - The docs you build
+      - Example
+      - The banner says
+    * - ``version_match`` or ``release`` is the preferred version
+      - ``version_match = "9.9"``, ``release = "9.9.1"``
+      - (no banner)
+    * - ``release`` contains ``dev``, ``rc`` or ``pre``
+      - ``release = "9.10.0.dev0"``
+      - an unstable development version
+    * - ``release`` is newer than the preferred version
+      - ``release = "9.10.0"``
+      - an unstable development version
+    * - ``release`` is older than the preferred version
+      - ``release = "9.8.2"``
+      - an old version (9.8.2)
+    * - ``release`` is not set
+      -
+      - an unknown version
+    * - ``release`` can't be compared with the preferred version
+      - ``release = "my-branch"``
+      - version my-branch
+
+.. tip::
+
+    If your stable docs say they are "an unstable development version", check that the preferred entry is your
+    latest release, and that ``version_match`` is the same as its ``version``: ``"9.9"``, not ``"stable"``.
+
+If you close the banner, your browser hides it for 14 days for that ``release``. Keep this in mind when you test it.
 
 Stick banners to the top of the viewport
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

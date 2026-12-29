@@ -59,7 +59,8 @@ Here is an example JSON file:
         {
             "name": "v2.1 (stable)",
             "version": "2.1",
-            "url": "https://mysite.org/en/2.1/"
+            "url": "https://mysite.org/en/2.1/",
+            "preferred": true
         },
         {
             "version": "2.1rc1",
@@ -189,6 +190,16 @@ version switcher in a sidebar. For example, you could define
 to insert a version switcher at the top of the primary sidebar, while still
 keeping the default navigation below it. See :doc:`layout` for more
 information.
+
+When you release a new version
+------------------------------
+
+1. In the JSON file, add an entry for the new version and move ``"preferred": true`` to it.
+2. In the ``conf.py`` of the new version, check that ``switcher['version_match']`` is the same as
+   the ``version`` of that entry, and that ``release`` is the new version.
+3. Publish the JSON file at ``switcher['json_url']``.
+
+You don't need to rebuild the docs of older versions that use the same ``json_url``, as every page loads the JSON file when it is opened.
 
 Style the switcher buttons
 --------------------------
