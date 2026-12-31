@@ -15,6 +15,14 @@ build:
     - libasound2t64
     - libdbus-glib-1-2
   jobs:
+    # Build pull requests, which Read the Docs calls "external", merged with main
+    # like GitHub Actions does. Published versions (latest, stable, tags) are not.
+    post_checkout:
+      - |
+        if [ "$READTHEDOCS_VERSION_TYPE" = "external" ]; then
+          git fetch --unshallow origin main &&
+          git -c user.name=docs -c user.email=docs@localhost merge --no-edit FETCH_HEAD
+        fi
     # build the gallery of themes before building the doc
     post_install:
       - pip install playwright
