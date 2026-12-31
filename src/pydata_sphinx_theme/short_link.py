@@ -50,6 +50,13 @@ class ShortenLinkTransform(SphinxPostTransform):
             # only act if the uri and text are the same
             # if not the user has already customized the display of the link
             if uri is not None and text is not None and text == uri:
+                # treat a self-hosted site like github.com or gitlab.com
+                for platform in ("github", "gitlab"):
+                    if site := self.config.html_context.get(f"{platform}_url"):
+                        site = site.rstrip("/") + "/"
+                        if uri.startswith(site) and uri != site:
+                            uri = f"https://{platform}.com/" + uri.removeprefix(site)
+
                 uri = urlparse(uri)
                 # only do something if the platform is identified
                 self.platform = self.supported_platform.get(uri.netloc)

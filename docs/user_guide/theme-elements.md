@@ -260,3 +260,11 @@ There are a variety of link targets supported, here's a table for reference:
 - `https://gitlab.com/gitlab-org/gitlab/-/issues/375583`: https://gitlab.com/gitlab-org/gitlab/-/issues/375583
 
 Links provided with a text body won't be changed.
+
+To also shorten links to a self-hosted GitHub or GitLab site, set its address in your `conf.py`. The ["Edit this page" button](source-buttons.rst) uses the same setting:
+
+```python
+html_context = {
+    "gitlab_url": "https://gitlab.example.org",  # or "github_url"
+}
+```
