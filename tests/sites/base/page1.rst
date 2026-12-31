@@ -31,3 +31,10 @@ Page 1
     https://gitlab.com/gitlab-org/gitlab/-/merge_requests/84669
     https://gitlab.com/gitlab-org/gitlab/-/pipelines/511894707
     https://gitlab.com/gitlab-com/gl-infra/production/-/issues/6788
+
+**Self-hosted**
+
+.. container:: self-hosted-container
+
+    https://example.org/gitlab/group/project/-/issues/1
+    https://example.org/other/page

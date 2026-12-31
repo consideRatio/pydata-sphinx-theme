@@ -1132,6 +1132,7 @@ def test_shorten_link(sphinx_build_factory, file_regression) -> None:
     """Regression test for "edit on <provider>" link shortening."""
     confoverrides = {
         "html_theme_options": {"shorten_urls": True},
+        "html_context": {"gitlab_url": "https://example.org/gitlab"},
     }
     sphinx_build = sphinx_build_factory("base", confoverrides=confoverrides).build()
 
@@ -1140,6 +1141,12 @@ def test_shorten_link(sphinx_build_factory, file_regression) -> None:
 
     gitlab = sphinx_build.html_tree("page1.html").select(".gitlab-container")[0]
     file_regression.check(gitlab.prettify(), basename="gitlab_links", extension=".html")
+
+    links = sphinx_build.html_tree("page1.html").select(".self-hosted-container a")
+    assert [link.text for link in links] == [
+        "group/project#1",
+        "https://example.org/other/page",
+    ]
 
 
 def test_dont_shorten_link(sphinx_build_factory, file_regression) -> None:
