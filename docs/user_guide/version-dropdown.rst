@@ -126,7 +126,7 @@ in a few different ways:
   <https://www.sphinx-doc.org/en/master/usage/configuration.html#confval-html_static_path>`_
   for more information but do so knowing that we do not support this use case.
 
-By default, the theme is testing the :code:`.json` file provided and outputs warnings in the Sphinx build. If this test breaks the pipeline of your docs, the test can be disabled by configuring the :code:`check_switcher` parameter in :code:`conf.py`:
+When you build your docs, the theme checks the JSON file published at ``json_url``, and warns if it finds a problem. If you have just fixed the file, the warning remains until the fix is published. To turn off the check, set ``check_switcher`` to ``False`` in ``conf.py``:
 
 .. code-block:: python
 
