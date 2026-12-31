@@ -8,7 +8,6 @@ from urllib.parse import urlparse
 
 import requests
 
-from requests.exceptions import ConnectionError, HTTPError, RetryError
 from sphinx.application import Sphinx
 from sphinx.builders.dirhtml import DirectoryHTMLBuilder
 from sphinx.errors import ExtensionError
@@ -85,7 +84,7 @@ def update_config(app):
                 request = requests.get(json_url)
                 request.raise_for_status()
                 content = request.text
-            except (ConnectionError, HTTPError, RetryError) as e:
+            except requests.RequestException as e:
                 reading_error = repr(e)
         else:
             try:
@@ -93,21 +92,27 @@ def update_config(app):
             except FileNotFoundError as e:
                 reading_error = repr(e)
 
+        if reading_error is None:
+            try:
+                versions = json.loads(content)
+            except json.JSONDecodeError as e:
+                reading_error = repr(e)
+
+        # Only warn, as the docs can be built without this file, and this build may be
+        # what publishes a fixed version of it
         if reading_error is not None:
             warning(
                 f'The version switcher "{json_url}" file cannot be read due to '
                 f"the following error:\n{reading_error}"
             )
         else:
-            # check that the json file is not illformed,
-            # throw a warning if the file is ill formed and an error if it's not json
-            switcher_content = json.loads(content)
-            missing_url = any(["url" not in e for e in switcher_content])
-            missing_version = any(["version" not in e for e in switcher_content])
-            if missing_url or missing_version:
+            is_valid = isinstance(versions, list) and all(
+                isinstance(v, dict) and "url" in v and "version" in v for v in versions
+            )
+            if not is_valid:
                 warning(
                     f'The version switcher "{json_url}" file is malformed; '
-                    'at least one of the items is missing the "url" or "version" key'
+                    'it must be a list of items with a "url" and a "version" key'
                 )
 
     # Add an analytics ID to the site if provided

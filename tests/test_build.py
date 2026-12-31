@@ -1064,7 +1064,12 @@ def test_show_nav_level(sphinx_build_factory) -> None:
 
 
 # the switcher files tested in test_version_switcher_error_states, not all of them exist
-switcher_files = ["switcher.json", "http://a.b/switcher.json", "missing_url.json"]
+switcher_files = [
+    "switcher.json",
+    "http://a.b/switcher.json",
+    "missing_url.json",
+    "index.rst",
+]
 
 
 @pytest.mark.parametrize("url", switcher_files)
@@ -1112,9 +1117,16 @@ def test_version_switcher_error_states(
     elif url == "missing_url.json":  # this file is missing the url key for one version
         missing_url = (
             'WARNING: The version switcher "missing_url.json" file is malformed; '
-            'at least one of the items is missing the "url" or "version" key'
+            'it must be a list of items with a "url" and a "version" key'
         )
         assert escape_ansi(sphinx_build.warnings).strip() == missing_url
+
+    elif url == "index.rst":  # this file isn't JSON
+        not_json = (
+            'WARNING: The version switcher "index.rst" file cannot be read due to '
+            "the following error:\nJSONDecodeError("
+        )
+        assert not_json in escape_ansi(sphinx_build.warnings)
 
 
 def test_theme_switcher(sphinx_build_factory, file_regression) -> None:
