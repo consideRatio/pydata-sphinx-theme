@@ -126,16 +126,12 @@ in a few different ways:
   <https://www.sphinx-doc.org/en/master/usage/configuration.html#confval-html_static_path>`_
   for more information but do so knowing that we do not support this use case.
 
-By default, the theme checks the JSON file at ``switcher['json_url']`` when the Sphinx build starts:
+By default, the theme checks this JSON file when the docs build starts:
 
-- If ``json_url`` is a ``http(s)`` URL, the theme downloads and checks the file **as currently published at that URL**.
-  It does not look at a copy of the file in your local checkout (for example, one in ``_static``),
-  so a fix to ``switcher.json`` only affects this check once it has been deployed.
-- Otherwise ``json_url`` is read as a path relative to your Sphinx source directory.
-- If the file cannot be read, or if an entry has no ``"url"`` or ``"version"`` key, the theme emits a warning.
-- If the file is not valid JSON, the build stops with an error.
+- If the file can't be read, or if an entry has no ``version`` or ``url``, you get a warning.
+- If the file isn't valid JSON, the build fails.
 
-If this check breaks the pipeline of your docs, it can be disabled by configuring the :code:`check_switcher` parameter in :code:`conf.py`:
+The theme checks the file that is **published** at ``json_url``, not the copy in your repository. So if the published file isn't valid JSON, the build that would publish a fix fails too. To get past that, turn off the check until the fix is published, with ``check_switcher`` in ``conf.py``:
 
 .. code-block:: python
 
