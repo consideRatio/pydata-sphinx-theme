@@ -332,7 +332,7 @@ def test_logo_template_rejected(sphinx_build_factory) -> None:
 
 def test_sticky_header(sphinx_build_factory):
     """Regression test, see #1630. Sticky header should be direct descendant of body."""
-    sphinx_build = sphinx_build_factory("test_navbar_no_in_page_headers").build()
+    sphinx_build = sphinx_build_factory("base").build()
     index_html = sphinx_build.html_tree("index.html")
     assert index_html.select_one("body > .bd-header")
 
@@ -431,11 +431,51 @@ def test_navbar_align(align, klass, sphinx_build_factory) -> None:
 def test_navbar_no_in_page_headers(sphinx_build_factory, file_regression) -> None:
     """Test navbar elements did not change (regression test)."""
     # https://github.com/pydata/pydata-sphinx-theme/issues/302
-    sphinx_build = sphinx_build_factory("test_navbar_no_in_page_headers").build()
+    confoverrides = {"suppress_warnings": ["pydata_sphinx_theme.multiple_h1"]}
+    sphinx_build = sphinx_build_factory(
+        "test_navbar_no_in_page_headers", confoverrides=confoverrides
+    ).build()
 
     index_html = sphinx_build.html_tree("index.html")
     navbar = index_html.select("ul.bd-navbar-elements")[0]
     file_regression.check(navbar.prettify(), extension=".html")
+
+
+def test_multiple_h1_warning(sphinx_build_factory) -> None:
+    """Warn about pages with more than one top-level heading, see #1351."""
+    confoverrides = {"html_theme_options": {**COMMON_CONF_OVERRIDES}}
+    sphinx_build = sphinx_build_factory(
+        "test_navbar_no_in_page_headers", confoverrides=confoverrides
+    ).build(no_warning=False)
+
+    # page1 has three top-level headings; index and page2 have one each
+    warnings = escape_ansi(sphinx_build.warnings).strip().split("\n")
+    assert len(warnings) == 1
+    assert "page1.rst:7: WARNING: Page has 3 top-level headings (H1)." in warnings[0]
+    assert "[pydata_sphinx_theme.multiple_h1]" in warnings[0]
+
+
+@pytest.mark.parametrize(
+    "confoverrides",
+    (
+        pytest.param(
+            {
+                "html_theme_options": {**COMMON_CONF_OVERRIDES},
+                "suppress_warnings": ["pydata_sphinx_theme.multiple_h1"],
+            },
+            id="suppress_warnings",
+        ),
+        pytest.param(
+            {"html_theme_options": {"surface_warnings": False}},
+            id="surface_warnings",
+        ),
+    ),
+)
+def test_multiple_h1_warning_silenced(sphinx_build_factory, confoverrides) -> None:
+    """The multiple top-level headings warning can be turned off."""
+    sphinx_build_factory(
+        "test_navbar_no_in_page_headers", confoverrides=confoverrides
+    ).build()
 
 
 @pytest.mark.parametrize("n_links", (0, 4, 8))  # 0 = only dropdown, 8 = no dropdown
