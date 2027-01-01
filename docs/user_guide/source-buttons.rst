@@ -111,6 +111,41 @@ in your Sphinx configuration, you could put this code in
    {% endblock %}
 
 
+Pages generated during the build
+--------------------------------
+
+Pages created by extensions such as ``sphinx.ext.autosummary`` or Sphinx-Gallery aren't in your repository, so their edit button leads to a page that doesn't exist.
+You can hide the button on such pages, or link to the file they are generated from.
+
+**To hide the button**, wrap the template in a condition. With ``templates_path = ["_templates"]`` and generated pages in ``api/generated``, put this in ``_templates/edit-this-page.html``:
+
+.. code:: html+jinja
+
+   {% if not pagename.startswith("api/generated/") %}
+     {% include "!components/edit-this-page.html" %}
+   {% endif %}
+
+For API pages, you can add links to the source code with `sphinx.ext.linkcode <https://www.sphinx-doc.org/en/master/usage/extensions/linkcode.html>`__ instead.
+
+**To link to another file**, use a condition in ``edit_page_url_template``. This example links the Sphinx-Gallery page ``auto_examples/plot_a`` to ``examples/plot_a.py``:
+
+.. code:: python
+
+   html_context = {
+       "edit_page_url_template": (
+           "https://github.com/<your-github-org>/<your-github-repo>/edit/<your-branch>/"
+           "{% if pagename.startswith('auto_examples/plot_') %}"
+           "{{ pagename | replace('auto_examples/', 'examples/') }}.py"
+           "{% else %}"
+           "docs/{{ file_name }}"
+           "{% endif %}"
+       ),
+       "edit_page_provider_name": "GitHub",
+   }
+
+Hide the button on ``auto_examples/index`` like above, as Sphinx-Gallery creates that page from several files.
+
+
 View Source link
 ================
 
