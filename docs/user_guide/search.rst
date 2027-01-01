@@ -3,7 +3,7 @@ Search bar / search button
 ==========================
 
 On narrow viewports, users can access search by clicking the magnifying glass
-icon (:fas:`search`) in the :ref:`layout-header`. On wide viewports, the
+icon (:fas:`magnifying-glass`) in the :ref:`layout-header`. On wide viewports, the
 magnifying glass icon, search input field, and keyboard shortcut for focusing
 the search input field are all shown. The keyboard shortcut is:
 
@@ -89,13 +89,15 @@ you may want to disable the built-in pydata search entirely. Set the
        "disable_search": True
    }
 
-This does two things automatically:
+This does three things automatically:
 
 * The ``#pst-search-dialog`` overlay is omitted from the page, so the
   built-in search dialog never appears and keyboard shortcuts (:kbd:`Ctrl` +
   :kbd:`K` / :kbd:`⌘` + :kbd:`K`) do not open it.
 * ``navbar_persistent`` is set to an empty list, so the default search button
   is no longer rendered in the navbar.
+* Sphinx's search tools and index (``searchtools.js``, ``language_data.js``
+  and ``searchindex.js``) are only loaded on the search page.
 
 .. note::
 
