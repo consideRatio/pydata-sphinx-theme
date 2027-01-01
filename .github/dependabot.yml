@@ -27,6 +27,11 @@ updates:
     directory: "/"
     schedule:
       interval: "quarterly"
+    ignore:
+      # Bootstrap 5 can't be compiled with Sass 2, remove this when we use Bootstrap 6
+      # ref: https://github.com/twbs/bootstrap/issues/43729
+      - dependency-name: "sass"
+        update-types: ["version-update:semver-major"]
     labels:
       - "tag: dependencies"
       - "tag: javascript"
