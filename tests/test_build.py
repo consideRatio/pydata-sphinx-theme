@@ -332,7 +332,7 @@ def test_logo_template_rejected(sphinx_build_factory) -> None:
 
 def test_sticky_header(sphinx_build_factory):
     """Regression test, see #1630. Sticky header should be direct descendant of body."""
-    sphinx_build = sphinx_build_factory("test_navbar_no_in_page_headers").build()
+    sphinx_build = sphinx_build_factory("base").build()
     index_html = sphinx_build.html_tree("index.html")
     assert index_html.select_one("body > .bd-header")
 
@@ -431,7 +431,10 @@ def test_navbar_align(align, klass, sphinx_build_factory) -> None:
 def test_navbar_no_in_page_headers(sphinx_build_factory, file_regression) -> None:
     """Test navbar elements did not change (regression test)."""
     # https://github.com/pydata/pydata-sphinx-theme/issues/302
-    sphinx_build = sphinx_build_factory("test_navbar_no_in_page_headers").build()
+    confoverrides = {"suppress_warnings": ["pydata_sphinx_theme.multiple_h1"]}
+    sphinx_build = sphinx_build_factory(
+        "test_navbar_no_in_page_headers", confoverrides=confoverrides
+    ).build()
 
     index_html = sphinx_build.html_tree("index.html")
     navbar = index_html.select("ul.bd-navbar-elements")[0]

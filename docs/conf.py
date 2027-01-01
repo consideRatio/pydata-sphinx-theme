@@ -309,6 +309,9 @@ autoapi_member_order = "groupwise"
 
 # -- Warnings / Nitpicky -------------------------------------------------------
 
+# mult_headers.rst and kitchen-sink/structure.rst have several top-level headings
+suppress_warnings = ["pydata_sphinx_theme.multiple_h1"]
+
 nitpicky = True
 bad_classes = (
     r".*abc def.*",  # urllib.parse.unquote_to_bytes
