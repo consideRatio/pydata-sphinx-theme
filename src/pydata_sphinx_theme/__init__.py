@@ -114,9 +114,10 @@ def update_config(app):
     analytics = theme_options.get("analytics", {})
     if analytics:
         # Plausible analytics
+        plausible_domain = analytics.get("plausible_analytics_domain")
         plausible_url = analytics.get("plausible_analytics_url")
 
-        # Ref: https://plausible.io/docs/plausible-script
+        # Ref: https://plausible.io/docs/script-update-guide
         if plausible_url:
             plausible_init = """
                 window.plausible=window.plausible||function(){
@@ -125,8 +126,11 @@ def update_config(app):
                 plausible.init=plausible.init||function(i){plausible.o=i||{}};
                 plausible.init();
             """
-            app.add_js_file(plausible_url, loading_method="async")
+            # Before the script, as the older script could otherwise count visits twice
             app.add_js_file("", body=plausible_init)
+            # Plausible's older script, shared by all sites, needs the site's domain
+            attributes = {"data-domain": plausible_domain} if plausible_domain else {}
+            app.add_js_file(plausible_url, loading_method="async", **attributes)
 
         # Google Analytics
         gid = analytics.get("google_analytics_id")

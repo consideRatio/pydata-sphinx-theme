@@ -43,6 +43,15 @@ Plausible's JavaScript will be included in all HTML pages to gather metrics.
        "plausible_analytics_url": "https://plausible.io/js/pa-XXXXX.js",
    }
 
+Plausible's older script, such as ``script.js``, is the same for all sites. It also needs your site's domain, as it's written in Plausible:
+
+.. code:: python
+
+   html_theme_options["analytics"] = {
+       "plausible_analytics_domain": "docs.example.org",
+       "plausible_analytics_url": "https://plausible.io/js/script.js",
+   }
+
 .. seealso::
 
   See the `Plausible Documentation <https://plausible.io/docs/plausible-script>`__ for more information about this script.

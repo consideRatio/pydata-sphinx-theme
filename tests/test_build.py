@@ -1054,6 +1054,20 @@ def test_plausible(sphinx_build_factory) -> None:
     assert len(plausible_init) == 1
 
 
+def test_plausible_older_script(sphinx_build_factory) -> None:
+    """Plausible's older script only counts visits if it's told the site's domain."""
+    analytics = {
+        "plausible_analytics_domain": "docs.example.org",
+        "plausible_analytics_url": "https://plausible.io/js/script.js",
+    }
+    sphinx_build = sphinx_build_factory(
+        "base", confoverrides={"html_theme_options.analytics": analytics}
+    ).build()
+    script = sphinx_build.html_tree("index.html").select_one("script[data-domain]")
+    assert script["data-domain"] == "docs.example.org"
+    assert script["src"] == "https://plausible.io/js/script.js"
+
+
 def test_show_nav_level(sphinx_build_factory) -> None:
     """The navbar items align with the proper part of the page."""
     confoverrides = {
