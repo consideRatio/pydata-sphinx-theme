@@ -1,5 +1,7 @@
 """Create an "edit this page" url compatible with bitbucket, gitlab and github."""
 
+import functools
+
 import jinja2
 
 from sphinx.application import Sphinx
@@ -76,6 +78,35 @@ def setup_edit_url(
             f"configuration: {sorted(edit_attrs.keys())}"
         )
 
+    @functools.cache
+    def call_hook(default_url: str) -> str | dict | None:
+        """Call the project's hook, only once even if templates ask repeatedly."""
+        return app.config.edit_page_button_hook(app, pagename, default_url)
+
+    def get_edit_page_button() -> dict | None:
+        """Return the button's provider, url and disabled_reason, None for no button."""
+        # Look it up in the context, as projects may have replaced it there
+        provider, default_url = context["get_edit_provider_and_url"]()[:2]
+        button = {"provider": provider, "url": default_url, "disabled_reason": None}
+
+        if app.config.edit_page_button_hook is None:
+            return button
+        match call_hook(default_url):
+            case None:
+                return None
+            case str(url) if url.strip() or url == default_url:
+                return button | {"url": url}
+            case {"disabled_reason": str(reason), **rest} if (
+                reason.strip() and not rest
+            ):
+                return button | {"url": None, "disabled_reason": reason}
+            case result:
+                raise ExtensionError(
+                    f"edit_page_button_hook returned {result!r} for {pagename!r}, but "
+                    'should return a link, None, or {"disabled_reason": "<reason>"}.'
+                )
+
+    context["get_edit_page_button"] = get_edit_page_button
     context["get_edit_provider_and_url"] = get_edit_provider_and_url
 
     # Ensure that the max TOC level is an integer

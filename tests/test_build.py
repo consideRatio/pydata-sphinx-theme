@@ -916,6 +916,12 @@ all_edits = [
 ]
 
 
+edit_hook_confoverrides = {
+    "html_theme_options.use_edit_page_button": True,
+    "html_context": good_edits[0][0],
+}
+
+
 @pytest.mark.parametrize("html_context,edit_text_and_url", all_edits)
 def test_edit_page_url(sphinx_build_factory, html_context, edit_text_and_url) -> None:
     """Test the edit this page generated link."""
@@ -942,6 +948,58 @@ def test_edit_page_url(sphinx_build_factory, html_context, edit_text_and_url) ->
     assert list(edit_link[0].strings)[1].strip() == edit_text, (
         f"edit text didn't match {edit_text}"
     )
+
+
+@pytest.mark.parametrize(
+    "result,href,reason",
+    [
+        ("https://x/y.py", "https://x/y.py", None),
+        (None, None, None),
+        ({"disabled_reason": "Generated <b>"}, None, "Generated <b>"),
+    ],
+)
+def test_edit_page_button_hook(sphinx_build_factory, result, href, reason) -> None:
+    """The hook can change, remove or grey out the button of a page."""
+    sphinx_build = sphinx_build_factory("base", confoverrides=edit_hook_confoverrides)
+    sphinx_build.app.config.edit_page_button_hook = lambda app, pagename, default_url: (
+        result if pagename == "page1" else default_url
+    )
+    sphinx_build.build()
+    default = sphinx_build.html_tree("index.html").select_one(".editthispage a")
+    assert default["href"] == "https://github.com/foo/bar/edit/HEAD/docs/index.rst"
+    button = sphinx_build.html_tree("page1.html").select_one(".editthispage a")
+    if result is None:
+        assert button is None
+    else:
+        assert button.get("href") == href
+        assert button.get("title") == reason
+
+
+@pytest.mark.parametrize(
+    "result", ["", 1, {"disabled_reason": ""}, {"url": "https://x"}]
+)
+def test_edit_page_button_hook_invalid(sphinx_build_factory, result) -> None:
+    """Anything else than the documented return values is an error."""
+    sphinx_build = sphinx_build_factory("base", confoverrides=edit_hook_confoverrides)
+    sphinx_build.app.config.edit_page_button_hook = lambda *args: result
+    with pytest.raises(sphinx.errors.ExtensionError, match="edit_page_button_hook"):
+        sphinx_build.build()
+
+
+@pytest.mark.parametrize("hook", [None, lambda app, pagename, default_url: default_url])
+def test_edit_url_function_replaced_by_project(sphinx_build_factory, hook) -> None:
+    """Projects can replace get_edit_provider_and_url in the page context."""
+
+    def replace(app, pagename, templatename, context, doctree):
+        original = context["get_edit_provider_and_url"]
+        context["get_edit_provider_and_url"] = lambda: ("Foo", original()[1] + "?foo")
+
+    sphinx_build = sphinx_build_factory("base", confoverrides=edit_hook_confoverrides)
+    sphinx_build.app.config.edit_page_button_hook = hook
+    sphinx_build.app.connect("html-page-context", replace, priority=600)
+    sphinx_build.build()
+    button = sphinx_build.html_tree("index.html").select_one(".editthispage a")
+    assert button["href"].endswith("/docs/index.rst?foo")
 
 
 @pytest.mark.parametrize(

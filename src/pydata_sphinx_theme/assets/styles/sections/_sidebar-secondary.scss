@@ -35,3 +35,12 @@
     padding-right: 0.5rem;
   }
 }
+
+.editthispage a[aria-disabled="true"] {
+  &,
+  &:hover {
+    color: var(--pst-color-text-muted);
+    text-decoration: none;
+    cursor: not-allowed;
+  }
+}
