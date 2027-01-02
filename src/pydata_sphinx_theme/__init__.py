@@ -339,6 +339,7 @@ def setup(app: Sphinx) -> dict[str, str]:
     app.connect("builder-inited", update_config)
     app.connect("html-page-context", _fix_canonical_url)
     app.connect("html-page-context", edit_this_page.setup_edit_url)
+    app.add_config_value("edit_page_button_hook", None, "")
     app.connect("html-page-context", toctree.add_toctree_functions)
     app.connect("html-page-context", update_and_remove_templates)
     app.connect("html-page-context", logo.setup_logo_path)

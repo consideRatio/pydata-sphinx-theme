@@ -1,10 +1,11 @@
 {# Displays a link to the edit interface of the page source in the specified Version Control System. #}
-{% if sourcename is defined and theme_use_edit_page_button==true and page_source_suffix %}
+{% if sourcename is defined and theme_use_edit_page_button==true and page_source_suffix and get_edit_page_button() %}
   {% set src = sourcename.split('.') %}
+  {%- set button = get_edit_page_button() %}
   <div class="tocsection editthispage">
-    <a href="{{ get_edit_provider_and_url()[1] }}">
+    <a {% if button.disabled_reason %}role="link" aria-disabled="true" tabindex="0" title="{{ button.disabled_reason|e }}" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-container=".editthispage"{% else %}href="{{ button.url }}"{% endif %}>
       <i class="fa-solid fa-pencil"></i>
-      {% set provider = get_edit_provider_and_url()[0] %}
+      {% set provider = button.provider %}
       {% block edit_this_page_text %}
         {% if provider %}
           {% trans provider=provider %}Edit on {{ provider }}{% endtrans %}
@@ -12,6 +13,9 @@
           {% trans %}Edit{% endtrans %}
         {% endif %}
       {% endblock %}
+      {%- if button.disabled_reason %}
+      <span class="visually-hidden">{{ button.disabled_reason|e }}</span>
+      {%- endif %}
     </a>
   </div>
 {% endif %}

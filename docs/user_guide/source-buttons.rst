@@ -94,6 +94,40 @@ a provider name like this:
 This will turn the link into "Edit on Provider".
 
 
+Change the button for some pages
+--------------------------------
+
+Some pages have no file to edit, such as API pages generated from docstrings. To
+decide what the button does on each page, define ``edit_page_button_hook`` in
+``conf.py``:
+
+.. code:: python
+
+   def edit_page_button_hook(app, pagename, default_url):
+       if pagename.startswith("api/"):
+           return None
+       if pagename.startswith("gallery/"):
+           return {"disabled_reason": "This page is generated from a Python script"}
+       if pagename == "changelog":
+           return "https://github.com/my-org/my-project/edit/main/CHANGELOG.md"
+       return default_url
+
+It should return one of these. Anything else stops the build with an error.
+
+- **A link**, such as ``default_url``, which is the link from the settings above. They
+  are still required.
+- ``None`` for no button.
+- ``{"disabled_reason": "..."}`` for a greyed-out button with the reason in a tooltip.
+
+``pagename`` has no file suffix, such as ``api/index``. ``app`` is the `Sphinx
+application <https://www.sphinx-doc.org/en/master/extdev/appapi.html>`__, for example
+for ``app.config.language``. After changing the function, rebuild all pages with
+``sphinx-build -a``.
+
+If you or your theme have a custom ``edit-this-page.html``, the function has no effect
+until that template uses ``get_edit_page_button()``, like the original does.
+
+
 Custom link text
 ----------------
 
